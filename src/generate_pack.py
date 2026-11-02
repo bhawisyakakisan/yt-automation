@@ -256,6 +256,7 @@ Topic: {topic}
 Language: Fluent, natural, engaging American English (clear, compelling storytelling tone).
 Style: A deep, mind-expanding podcast conversation between two brilliant thinkers deconstructing the book's most profound lessons, psychological paradoxes, and existential implications.
 Format: Cinematic, thought-provoking, avoiding superficial bullet points; dive straight into the existential, psychological, and transformative core of the idea.
+Typography & Aesthetics: Clean, modern, minimalist visual slides with bold, elegant geometric sans-serif typography (Poppins aesthetic) for all on-screen titles, quotes, and concept breakdowns.
 """
     (out / "notebooklm_prompt.txt").write_text(prompt, encoding="utf-8")
     print(f"Research pack created: {out}")

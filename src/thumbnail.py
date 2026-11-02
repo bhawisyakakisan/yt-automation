@@ -33,15 +33,15 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS_DIR = ROOT / "context" / "fonts" if (ROOT / "context" / "fonts").is_dir() else (ROOT / "assets" / "fonts")
 
 HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Poppins:wght@700;800;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap');
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
     width: 1280px; height: 720px; overflow: hidden;
-    font-family: 'Baloo 2', 'Poppins', sans-serif;
+    font-family: 'Poppins', sans-serif;
     position: relative; background: #000;
   }}
   .bg-image {{
@@ -703,7 +703,7 @@ def _render_pillow_fallback(bg_path: Path, out_path: Path, data: dict):
 
     draw = ImageDraw.Draw(img)
     font_large = ImageFont.load_default()
-    for f_name in ["Baloo2-Bold.ttf", "Mukta-Bold.ttf", "NotoSansDevanagari-Bold.ttf"]:
+    for f_name in ["Poppins-Bold.ttf", "Poppins.ttf", "Baloo2-Bold.ttf", "Mukta-Bold.ttf", "NotoSansDevanagari-Bold.ttf"]:
         fp = FONTS_DIR / f_name
         if fp.is_file():
             try:
