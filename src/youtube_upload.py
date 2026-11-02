@@ -15,6 +15,9 @@ def _clean_env(val: str, key_name: str) -> str:
         val = val[len(f"{key_name}="):].strip().strip("\"'")
     # Remove any internal whitespace/newlines that might have crept in from copy-pasting
     val = "".join(val.split())
+    # Auto-heal Google OAuth tokens missing the leading '1'
+    if key_name == "YOUTUBE_REFRESH_TOKEN" and val.startswith("//"):
+        val = "1" + val
     return val
 
 def create_client():

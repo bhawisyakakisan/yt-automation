@@ -69,7 +69,7 @@ on:
         description: 'Force fresh run (ignore previous cache/artifacts)'
         required: false
         type: boolean
-        default: false
+        default: true
   schedule:
     - cron: "30 3 * * *" # 09:00 AM IST
 
@@ -198,6 +198,11 @@ jobs:
                 if [ -n "$UP_RES" ]; then
                   echo "Run $rid video was already uploaded to YouTube. Skipping."
                 elif [ -n "$VID" ]; then
+                  # Skip obsolete Hindi video artifacts so we do not reuse old runs
+                  if grep -rqi "Hindi" /tmp/art_check 2>/dev/null; then
+                    echo "Run $rid contains an obsolete Hindi video artifact. Skipping."
+                    continue
+                  fi
                   echo "=========================================================="
                   echo "[RESUME] Found unuploaded video in run $rid!"
                   echo "=========================================================="
