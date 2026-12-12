@@ -1,10 +1,10 @@
 {
-  "channel_name": "BEYOND THE OBVIOUS",
-  "niche": "Mind-Bending Book Summaries, Deep Philosophy, Dark Psychology & Craziest Theories",
-  "country": "United States",
-  "location": "United States",
-  "language": "English",
-  "target_audience": "USA & Global English viewers, curious thinkers, philosophy & psychology enthusiasts, book lovers, and theory explorers",
+  "channel_name": "Kisan Badlega",
+  "niche": "Modern Farming, Agriculture Technology, Crop Care & Farmer Success in India",
+  "country": "India",
+  "location": "India",
+  "language": "Hindi",
+  "target_audience": "Indian farmers, agriculture enthusiasts, and rural entrepreneurs looking for practical farming tips",
   "video_style": "Deep, cinematic, mind-expanding storytelling and intellectual podcast explainer",
   "duration_min_minutes": 6,
   "duration_max_minutes": 8,
@@ -23,10 +23,10 @@
     "Dark triad"
   ],
   "thumbnail_fonts": [
-    "Montserrat",
+    "Anek Devanagari",
+    "Noto Sans Devanagari",
     "Poppins",
-    "Bebas Neue",
-    "Inter"
+    "Montserrat"
   ],
   "youtube_category_id": "27",
   "ideas_csv": "context/topics.csv",

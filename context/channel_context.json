@@ -1,17 +1,17 @@
 {
-  "channel_name": "BEYOND THE OBVIOUS",
-  "niche": "Mind-Bending Book Summaries, Deep Philosophy, Dark Psychology & Craziest Theories",
-  "country": "United States",
-  "location": "United States",
-  "language": "English",
-  "target_audience": "USA & Global English viewers seeking profound book insights, dark psychology, consciousness, and mind-bending scientific theories",
-  "channel_vision": "Explore the ideas that shatter ordinary thinking. Deep dives into transformative books, hidden psychological truths, simulation theories, and the craziest paradoxes of human existence.",
+  "channel_name": "Kisan Badlega",
+  "niche": "Modern Farming, Agriculture Technology, Crop Care & Farmer Success in India",
+  "country": "India",
+  "location": "India",
+  "language": "Hindi",
+  "target_audience": "Indian farmers, agriculture enthusiasts, and rural entrepreneurs looking for practical farming tips",
+  "channel_vision": "Empowering Indian farmers with modern agriculture techniques, high-yield crop varieties, and smart farming practices.",
   "video_style": "Cinematic, deep-thought, engaging intellectual storytelling with punchy hooks and profound conclusions",
   "thumbnail_fonts": [
-    "Montserrat",
-    "Bebas Neue",
+    "Anek Devanagari",
+    "Noto Sans Devanagari",
     "Poppins",
-    "Inter"
+    "Montserrat"
   ],
   "default_tags": [
     "BEYOND THE OBVIOUS",
