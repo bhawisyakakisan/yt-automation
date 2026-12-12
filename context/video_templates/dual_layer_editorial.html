@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="hi" data-width="1920" data-height="1080" data-fps="24" data-duration="15.6">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hindi Editorial Motion Graphics</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+    --bg: #080a0d;
+    --white: #f7f5ef;
+    --muted: #c5c5c5;
+    --accent: #e8bd45;
+
+    --safe-x: 10%;
+    --safe-y: 12%;
+    --image-radius: 12px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Anek Devanagari', sans-serif;
+}
+
+#canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+/* BACKGROUND */
+
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            #172b39,
+            #080a0d 75%
+        );
+}
+
+.background img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    opacity: 0;
+    filter: blur(4px);
+
+    transform: scale(1.06);
+
+    will-change: opacity, transform;
+}
+
+.background-overlay {
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0,0,0,.62),
+            rgba(0,0,0,.34),
+            rgba(0,0,0,.62)
+        ),
+        linear-gradient(
+            0deg,
+            rgba(0,0,0,.58),
+            rgba(0,0,0,.15),
+            rgba(0,0,0,.42)
+        );
+}
+
+/* AMBIENT DETAILS */
+
+.ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    pointer-events: none;
+    opacity: .25;
+
+    background-image:
+        radial-gradient(1px 1px at 10% 20%, white 100%, transparent),
+        radial-gradient(2px 2px at 75% 30%, white 100%, transparent),
+        radial-gradient(1px 1px at 40% 70%, white 100%, transparent),
+        radial-gradient(1px 1px at 85% 80%, white 100%, transparent);
+}
+
+.side-line {
+    position: absolute;
+    z-index: 2;
+
+    top: 15%;
+    bottom: 15%;
+
+    width: 1px;
+
+    background:
+        linear-gradient(
+            transparent,
+            rgba(255,255,255,.13),
+            transparent
+        );
+}
+
+.side-line.left { left: 4%; }
+.side-line.right { right: 4%; }
+
+/* IMAGE SYSTEM */
+
+.image-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+
+    pointer-events: none;
+}
+
+.image-card {
+    position: absolute;
+    overflow: hidden;
+
+    opacity: 0;
+
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: var(--image-radius);
+
+    background: #101820;
+
+    box-shadow:
+        0 25px 80px rgba(0,0,0,.48);
+
+    will-change: transform, opacity;
+}
+
+.image-card img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    border-radius: var(--image-radius);
+
+    will-change: transform;
+}
+
+.image-card.right {
+    width: 34%;
+    height: 64%;
+
+    right: var(--safe-x);
+    top: 18%;
+}
+
+.image-card.left {
+    width: 34%;
+    height: 64%;
+
+    left: var(--safe-x);
+    top: 18%;
+}
+
+.image-card.center {
+    width: 58%;
+    height: 65%;
+
+    left: 21%;
+    top: 17.5%;
+}
+
+.image-card.full {
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    border: 0;
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+.image-card.full img {
+    border-radius: 0;
+}
+
+/* TEXT STAGE */
+
+.text-stage {
+    position: absolute;
+
+    z-index: 5;
+
+    top: var(--safe-y);
+    bottom: var(--safe-y);
+
+    left: var(--safe-x);
+    right: var(--safe-x);
+
+    display: flex;
+    align-items: center;
+
+    pointer-events: none;
+}
+
+.text-content {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+}
+
+.text-content.left {
+    width: 48%;
+    margin-right: auto;
+    padding-right: 28px;
+    text-align: left;
+}
+
+.text-content.right {
+    width: 48%;
+    margin-left: auto;
+    padding-left: 28px;
+    text-align: right;
+}
+
+.text-content.center {
+    width: 82%;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* EYEBROW */
+
+.eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+
+    font-size: 21px;
+    letter-spacing: 3px;
+
+    text-transform: uppercase;
+
+    color: var(--accent);
+
+    text-shadow: 0 2px 10px rgba(0,0,0,.85);
+
+    margin-bottom: 28px;
+
+    opacity: 0;
+
+    will-change: opacity, transform;
+}
+
+/* HEADLINE */
+
+.headline {
+    font-family: 'Montserrat', sans-serif;
+
+    font-size: 100px;
+    font-weight: 800;
+
+    line-height: 1.12;
+    letter-spacing: -2px;
+
+    text-transform: uppercase;
+
+    overflow-wrap: anywhere;
+
+    color: var(--white);
+
+    will-change: opacity, transform;
+}
+
+/* HINDI TYPOGRAPHY */
+
+.headline.hindi {
+    font-family: 'Anek Devanagari', sans-serif;
+
+    font-size: 116px;
+    font-weight: 800;
+
+    line-height: 1.30;
+    letter-spacing: 0;
+
+    text-transform: none;
+
+    overflow-wrap: anywhere;
+}
+
+/* ENGLISH TYPOGRAPHY */
+
+.headline.english {
+    font-family: 'Montserrat', sans-serif;
+
+    font-size: 100px;
+    font-weight: 800;
+
+    line-height: 1.12;
+    letter-spacing: -2px;
+
+    text-transform: uppercase;
+}
+
+/* WORD ANIMATION */
+
+.word {
+    display: inline-block;
+
+    margin-right: .12em;
+
+    opacity: 0;
+
+    transform: translateY(35px);
+
+    will-change: opacity, transform;
+}
+
+.word.normal {
+    color: var(--white);
+    font-weight: 700;
+}
+
+.word.power {
+    color: var(--accent);
+    font-weight: 800;
+}
+
+/* NO BACKGROUND ON TEXT */
+
+.word.highlight {
+    color: var(--accent);
+
+    background: transparent;
+    padding: 0;
+
+    font-weight: 800;
+}
+
+.word.minor {
+    color: #b8b8b8;
+
+    font-size: .65em;
+    font-weight: 500;
+}
+
+/* SUBTITLE */
+
+.subtitle {
+    font-family: 'Anek Devanagari', sans-serif;
+
+    margin-top: 30px;
+
+    max-width: 750px;
+
+    font-size: 34px;
+    font-weight: 500;
+
+    line-height: 1.5;
+    letter-spacing: 0;
+
+    color: #d1d5db;
+
+    text-shadow: 0 2px 10px rgba(0,0,0,.85);
+
+    opacity: 0;
+
+    will-change: opacity, transform;
+}
+
+.text-content.right .subtitle {
+    margin-left: auto;
+}
+
+.text-content.center .subtitle {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* BRAND */
+
+.topbar {
+    position: absolute;
+    z-index: 8;
+
+    left: 3.5%;
+    right: 3.5%;
+
+    top: 3.5%;
+
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+
+    font-family: 'JetBrains Mono', monospace;
+
+    font-size: 22px;
+    letter-spacing: 2px;
+
+    color: #a7a9ac;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    font-family: 'Anek Devanagari', sans-serif;
+
+    font-size: 32px;
+    font-weight: 800;
+
+    color: var(--white);
+}
+
+.brand-logo {
+    height: 62px;
+    width: auto;
+
+    display: block;
+    object-fit: contain;
+
+    mix-blend-mode: screen;
+    filter: brightness(1.15) contrast(1.12) drop-shadow(0 2px 10px rgba(0,0,0,0.65));
+}
+
+.brand-mark {
+    width: 22px;
+    height: 4px;
+
+    background: var(--accent);
+}
+
+/* FOOTER */
+
+.footer {
+    position: absolute;
+    z-index: 8;
+
+    left: var(--safe-x);
+    right: var(--safe-x);
+
+    bottom: 7%;
+
+    display: flex;
+    justify-content: space-between;
+
+    font-family: 'JetBrains Mono', monospace;
+
+    font-size: 21px;
+    letter-spacing: 2px;
+
+    color: #9ca3af;
+
+    text-transform: uppercase;
+}
+
+/* PROGRESS */
+
+.progress {
+    position: absolute;
+
+    z-index: 10;
+
+    bottom: 4%;
+    left: 1%;
+
+    width: 98%;
+    height: 4px;
+
+    background: rgba(255,255,255,.13);
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+
+    background: var(--accent);
+}
+
+/* TRANSITION */
+
+.transition-overlay {
+    position: absolute;
+    inset: 0;
+
+    z-index: 7;
+
+    background: #080a0d;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    will-change: opacity;
+}
+
+</style>
+</head>
+
+<body>
+
+<audio src="audio.mp3" data-start="0" data-volume="1.0"></audio>
+
+<div id="canvas">
+
+    <div class="background">
+        <img id="background-image" src="" alt="">
+        <div class="background-overlay"></div>
+    </div>
+
+    <div class="ambient"></div>
+
+    <div class="side-line left"></div>
+    <div class="side-line right"></div>
+
+    <div class="image-layer">
+        <div class="image-card" id="image-card">
+            <img id="scene-image" src="" alt="">
+        </div>
+    </div>
+
+    <div class="topbar" data-check="carry-ok">
+
+        <div class="brand" id="brand-container">
+
+            <img
+                class="brand-logo"
+                id="brand-logo"
+                src="brand_logo.png"
+                alt="Brand"
+                onerror="
+                    this.style.display='none';
+                    document.getElementById('brand-fallback').style.display='flex';
+                "
+            >
+
+            <span
+                id="brand-fallback"
+                style="display:none;align-items:center;gap:12px;"
+            >
+                <span class="brand-mark"></span>
+                <span id="brand-text">किसान बदलेगा</span>
+            </span>
+
+        </div>
+
+    </div>
+
+    <main class="text-stage">
+
+        <div class="text-content center" id="text-content">
+
+            <h1 class="headline" id="headline"></h1>
+
+        </div>
+
+    </main>
+
+    <div class="transition-overlay" id="transition-overlay"></div>
+
+</div>
+
+<script type="application/json" id="scenes-data">
+
+{
+    "scenes": [
+
+        {
+            "start": 0,
+            "end": 2.17,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "01 • शुरुआत",
+
+            "title": "आपका बिज़नेस अब बढ़ेगा",
+
+            "subtitle": "अपने ब्रांड को दीजिए एक नई पहचान।",
+
+            "backgroundImage": "images/ref_1.jpg",
+
+            "image": "images/ref_1.jpg",
+
+            "imagePosition": "right",
+
+            "textPosition": "left",
+
+            "imageAnimation": "slide-right",
+
+            "transition": "push-down",
+
+            "footerLeft": "CREATIVE STUDIO",
+
+            "footerRight": "01 / 09",
+
+            "words": [
+                {"text":"आपका","start":0.08,"end":0.55,"type":"minor"},
+                {"text":"बिज़नेस","start":0.35,"end":0.95,"type":"normal"},
+                {"text":"अब","start":0.90,"end":1.25,"type":"minor"},
+                {"text":"बढ़ेगा","start":1.20,"end":1.90,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 2.17,
+            "end": 4.00,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "02 • क्रिएटिविटी",
+
+            "title": "हर कहानी को बनाएं खास",
+
+            "subtitle": "High-impact visual storytelling.",
+
+            "backgroundImage": "images/ref_2.jpg",
+
+            "image": "images/ref_2.jpg",
+
+            "imagePosition": "left",
+
+            "textPosition": "right",
+
+            "imageAnimation": "slide-left",
+
+            "transition": "push-up",
+
+            "footerLeft": "MOTION GRAPHICS",
+
+            "footerRight": "02 / 09",
+
+            "words": [
+                {"text":"हर","start":0.05,"end":0.35,"type":"minor"},
+                {"text":"कहानी","start":0.35,"end":0.85,"type":"normal"},
+                {"text":"को","start":0.80,"end":1.05,"type":"minor"},
+                {"text":"बनाएं","start":1.05,"end":1.40,"type":"power"},
+                {"text":"खास","start":1.35,"end":1.80,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 4.00,
+            "end": 5.63,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "03 • स्टूडियो",
+
+            "title": "आइडिया से इम्पैक्ट तक",
+
+            "subtitle": "Custom brand motion systems.",
+
+            "backgroundImage": "images/ref_3.jpg",
+
+            "image": "images/ref_3.jpg",
+
+            "imagePosition": "center",
+
+            "textPosition": "center",
+
+            "imageAnimation": "zoom-out",
+
+            "transition": "push-right",
+
+            "footerLeft": "CREATIVE STUDIO",
+
+            "footerRight": "03 / 09",
+
+            "words": [
+                {"text":"आइडिया","start":0.05,"end":0.55,"type":"minor"},
+                {"text":"से","start":0.50,"end":0.75,"type":"minor"},
+                {"text":"इम्पैक्ट","start":0.75,"end":1.20,"type":"normal"},
+                {"text":"तक","start":1.15,"end":1.55,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 5.63,
+            "end": 7.17,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "04 • ब्रांड आइडेंटिटी",
+
+            "title": "आपका लोगो आपकी पहचान",
+
+            "subtitle": "Memorable brand stings & reveals.",
+
+            "backgroundImage": "images/ref_4.jpg",
+
+            "image": "images/ref_4.jpg",
+
+            "imagePosition": "right",
+
+            "textPosition": "left",
+
+            "imageAnimation": "slide-up",
+
+            "transition": "push-up",
+
+            "footerLeft": "LOGO ANIMATION",
+
+            "footerRight": "04 / 09",
+
+            "words": [
+                {"text":"आपका","start":0.05,"end":0.40,"type":"minor"},
+                {"text":"लोगो","start":0.40,"end":0.85,"type":"power"},
+                {"text":"आपकी","start":0.85,"end":1.15,"type":"minor"},
+                {"text":"पहचान","start":1.10,"end":1.50,"type":"normal"}
+            ]
+        },
+
+        {
+            "start": 7.17,
+            "end": 8.28,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "05 • एनिमेशन",
+
+            "title": "कल्पनाओं को दें उड़ान",
+
+            "subtitle": "",
+
+            "backgroundImage": "images/ref_5.jpg",
+
+            "image": "images/ref_5.jpg",
+
+            "imagePosition": "left",
+
+            "textPosition": "right",
+
+            "imageAnimation": "zoom",
+
+            "transition": "zoom-out",
+
+            "footerLeft": "2D ANIMATION",
+
+            "footerRight": "05 / 09",
+
+            "words": [
+                {"text":"कल्पनाओं","start":0.05,"end":0.55,"type":"normal"},
+                {"text":"को","start":0.50,"end":0.70,"type":"minor"},
+                {"text":"दें","start":0.70,"end":0.85,"type":"minor"},
+                {"text":"उड़ान","start":0.80,"end":1.05,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 8.28,
+            "end": 9.34,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "06 • विजुअल स्टोरीटेलिंग",
+
+            "title": "पहले सेकंड में असर",
+
+            "subtitle": "",
+
+            "backgroundImage": "images/ref_6.jpg",
+
+            "image": "images/ref_6.jpg",
+
+            "imagePosition": "center",
+
+            "textPosition": "center",
+
+            "imageAnimation": "zoom",
+
+            "transition": "push-up",
+
+            "footerLeft": "INTRO & OUTRO",
+
+            "footerRight": "06 / 09",
+
+            "words": [
+                {"text":"पहले","start":0.05,"end":0.35,"type":"minor"},
+                {"text":"सेकंड","start":0.35,"end":0.70,"type":"normal"},
+                {"text":"में","start":0.65,"end":0.85,"type":"minor"},
+                {"text":"असर","start":0.80,"end":1.05,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 9.34,
+            "end": 11.39,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "07 • डिजिटल कैंपेन",
+
+            "title": "हर स्क्रीन पर आपकी पहचान",
+
+            "subtitle": "Built to convert across every feed.",
+
+            "backgroundImage": "images/ref_7.jpg",
+
+            "image": "images/ref_7.jpg",
+
+            "imagePosition": "right",
+
+            "textPosition": "left",
+
+            "imageAnimation": "slide-right",
+
+            "transition": "push-left",
+
+            "footerLeft": "VIDEO ADS",
+
+            "footerRight": "07 / 09",
+
+            "words": [
+                {"text":"हर","start":0.05,"end":0.25,"type":"minor"},
+                {"text":"स्क्रीन","start":0.25,"end":0.75,"type":"normal"},
+                {"text":"पर","start":0.70,"end":0.95,"type":"minor"},
+                {"text":"आपकी","start":0.95,"end":1.35,"type":"minor"},
+                {"text":"पहचान","start":1.30,"end":1.95,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 11.39,
+            "end": 13.10,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "08 • परिणाम",
+
+            "title": "अब बारी है आगे बढ़ने की",
+
+            "subtitle": "Ready to scale your brand presence.",
+
+            "backgroundImage": "images/ref_8.jpg",
+
+            "image": "images/ref_8.jpg",
+
+            "imagePosition": "left",
+
+            "textPosition": "right",
+
+            "imageAnimation": "slide-left",
+
+            "transition": "zoom-out",
+
+            "footerLeft": "FOR YOUR BUSINESS",
+
+            "footerRight": "08 / 09",
+
+            "words": [
+                {"text":"अब","start":0.05,"end":0.30,"type":"minor"},
+                {"text":"बारी","start":0.30,"end":0.65,"type":"normal"},
+                {"text":"है","start":0.65,"end":0.85,"type":"minor"},
+                {"text":"आगे","start":0.85,"end":1.15,"type":"power"},
+                {"text":"बढ़ने","start":1.10,"end":1.40,"type":"power"},
+                {"text":"की","start":1.40,"end":1.65,"type":"normal"}
+            ]
+        },
+
+        {
+            "start": 13.10,
+            "end": 15.10,
+
+            "brand": "MAXXPACE SOLUTIONS",
+
+            "eyebrow": "09 • संपर्क करें",
+
+            "title": "आइए कुछ शानदार बनाएं",
+
+            "subtitle": "www.maxxpace.com",
+
+            "backgroundImage": "images/ref_9.jpg",
+
+            "image": "images/ref_9.jpg",
+
+            "imagePosition": "center",
+
+            "textPosition": "center",
+
+            "imageAnimation": "zoom-out",
+
+            "transition": "fade",
+
+            "footerLeft": "WWW.MAXXPACE.COM",
+
+            "footerRight": "09 / 09",
+
+            "words": [
+                {"text":"आइए","start":0.08,"end":0.50,"type":"minor"},
+                {"text":"कुछ","start":0.45,"end":0.80,"type":"normal"},
+                {"text":"शानदार","start":0.80,"end":1.35,"type":"power"},
+                {"text":"बनाएं","start":1.30,"end":1.90,"type":"power"}
+            ]
+        }
+
+    ]
+}
+
+</script>
+
+<script>
+
+const sceneData = JSON.parse(
+    document.getElementById("scenes-data").textContent
+);
+
+const scenes = sceneData.scenes || [];
+
+const backgroundImage = document.getElementById("background-image");
+
+const imageCard = document.getElementById("image-card");
+
+const sceneImage = document.getElementById("scene-image");
+
+const textContent = document.getElementById("text-content");
+
+const headline = document.getElementById("headline");
+
+const eyebrow = document.getElementById("eyebrow");
+
+const subtitle = document.getElementById("subtitle");
+
+const sceneNumber = document.getElementById("scene-number");
+
+const progressFill = document.getElementById("progress-fill");
+
+const transitionOverlay = document.getElementById("transition-overlay");
+
+const totalDuration =
+    Number(document.documentElement.dataset.duration) ||
+    scenes[scenes.length - 1]?.end ||
+    15.6;
+
+const clamp = (v, min = 0, max = 1) =>
+    Math.max(min, Math.min(max, v));
+
+const ease = v => {
+    v = clamp(v);
+    return v * v * (3 - 2 * v);
+};
+
+const smooth = (t, start, duration = 0.5) =>
+    ease((t - start) / duration);
+
+let currentSceneIndex = -1;
+
+function getSceneIndex(t) {
+    return scenes.findIndex(
+        scene => t >= scene.start && t < scene.end
+    );
+}
+
+/* LANGUAGE DETECTION */
+
+function updateTypography(scene) {
+
+    const text = scene.title || "";
+
+    const isHindi = /[\u0900-\u097F]/.test(text);
+
+    headline.classList.toggle("hindi", isHindi);
+
+    headline.classList.toggle("english", !isHindi);
+
+    if (isHindi) {
+
+        headline.style.fontFamily = "'Anek Devanagari', sans-serif";
+
+        headline.style.fontSize = "116px";
+
+        headline.style.lineHeight = "1.30";
+
+        headline.style.letterSpacing = "0";
+
+    } else {
+
+        headline.style.fontFamily = "'Montserrat', sans-serif";
+
+        headline.style.fontSize = "100px";
+
+        headline.style.lineHeight = "1.12";
+
+        headline.style.letterSpacing = "-2px";
+
+    }
+
+}
+
+/* WORD GENERATION */
+
+function createWords(scene) {
+
+    headline.innerHTML = "";
+
+    const words = scene.words?.length
+        ? scene.words
+        : scene.title.split(" ").map((word, i) => ({
+            text: word,
+            start: i * 0.35,
+            end: i * 0.35 + 0.6,
+            type: "normal"
+        }));
+
+    words.forEach((word, index) => {
+
+        const span = document.createElement("span");
+
+        span.className = "word " + (word.type || "normal");
+
+        span.textContent = word.text;
+
+        span.dataset.start = word.start ?? index * 0.3;
+
+        span.dataset.end = word.end ?? index * 0.3 + 0.6;
+
+        headline.appendChild(span);
+
+        if (index !== words.length - 1) {
+
+            headline.appendChild(
+                document.createTextNode(" ")
+            );
+
+        }
+
+    });
+
+}
+
+/* BACKGROUND */
+
+function updateBackgroundImage(url) {
+
+    if (!url) {
+
+        backgroundImage.style.opacity = "0";
+
+        return;
+
+    }
+
+    backgroundImage.src = url;
+
+    backgroundImage.style.opacity = "0.35";
+
+}
+
+/* SCENE PREPARATION */
+
+function prepareScene(index) {
+
+    if (index < 0 || index >= scenes.length) return;
+
+    const scene = scenes[index];
+
+    currentSceneIndex = index;
+
+    createWords(scene);
+
+    updateTypography(scene);
+
+    textContent.className =
+        "text-content " + (scene.textPosition || "center");
+
+    updateBackgroundImage(scene.backgroundImage);
+
+    imageCard.className =
+        "image-card " + (scene.imagePosition || "right");
+
+    if (scene.image) {
+
+        imageCard.style.display = "block";
+
+        sceneImage.src = scene.image;
+
+        sceneImage.style.transform = "scale(1.08)";
+
+    } else {
+
+        imageCard.style.display = "none";
+
+    }
+
+    if (sceneNumber) {
+        sceneNumber.textContent =
+            String(index + 1).padStart(2, "0") +
+            " / " +
+            String(scenes.length).padStart(2, "0");
+    }
+
+    document.getElementById("brand-text").textContent =
+        scene.brand || "MAXXPACE SOLUTIONS";
+
+    const footerLeftEl = document.getElementById("footer-left");
+    if (footerLeftEl) {
+        footerLeftEl.textContent = scene.footerLeft || "MOTION GRAPHICS";
+    }
+    const footerRightEl = document.getElementById("footer-right");
+    if (footerRightEl) {
+        footerRightEl.textContent = scene.footerRight || "VIDEO SERVICES";
+    }
+
+}
+
+/* IMAGE ANIMATION */
+
+function animateImage(scene, localTime) {
+
+    const animation = scene.imageAnimation || "fade";
+
+    const enter = smooth(localTime, 0.1, 0.8);
+
+    const duration = Math.max(0.1, scene.end - scene.start);
+
+    const exit = clamp((duration - localTime) / 0.25, 0, 1);
+
+    let x = 0;
+
+    let y = 0;
+
+    let scale = 1.08;
+
+    if (animation === "slide-right") {
+
+        x = (1 - enter) * 140;
+
+    }
+
+    if (animation === "slide-left") {
+
+        x = -(1 - enter) * 140;
+
+    }
+
+    if (animation === "slide-up") {
+
+        y = (1 - enter) * 100;
+
+    }
+
+    if (animation === "slide-down") {
+
+        y = -(1 - enter) * 100;
+
+    }
+
+    if (animation === "zoom") {
+
+        scale = 1.24 - enter * 0.24;
+
+    }
+
+    if (animation === "zoom-out") {
+
+        scale = 1.24 - enter * 0.16;
+
+    }
+
+    if (animation === "fade") {
+
+        scale = 1.05;
+
+    }
+
+    const drift = clamp(localTime / duration);
+
+    imageCard.style.opacity = String(
+        Math.min(enter, exit)
+    );
+
+    imageCard.style.transform =
+        `translate(${x}px, ${y}px) scale(${scale})`;
+
+    sceneImage.style.transform =
+        `scale(${scale + drift * 0.035})`;
+
+}
+
+/* BACKGROUND ANIMATION */
+
+function animateBackground(scene, localTime) {
+
+    const duration = Math.max(0.1, scene.end - scene.start);
+
+    const progress = clamp(localTime / duration);
+
+    backgroundImage.style.transform =
+        `scale(${1.06 + progress * 0.045})`;
+
+}
+
+/* TEXT ANIMATION */
+
+function animateText(scene, localTime) {
+
+    const duration = Math.max(0.1, scene.end - scene.start);
+
+    const exit = clamp((duration - localTime) / 0.22, 0, 1);
+
+    const enter = smooth(localTime, 0, 0.30);
+
+    const exitP = 1 - clamp(
+        (duration - localTime) / 0.22,
+        0,
+        1
+    );
+
+    const tr = scene.transition || "fade";
+
+    let tx = 0;
+
+    let ty = 0;
+
+    let ts = 1;
+
+    if (tr === "push-up") {
+
+        ty = (1 - enter) * 80 - exitP * 80;
+
+    }
+
+    else if (tr === "push-down") {
+
+        ty = -(1 - enter) * 80 + exitP * 80;
+
+    }
+
+    else if (tr === "push-right") {
+
+        tx = -(1 - enter) * 120 + exitP * 120;
+
+    }
+
+    else if (tr === "push-left") {
+
+        tx = (1 - enter) * 120 - exitP * 120;
+
+    }
+
+    else if (tr === "zoom-out") {
+
+        ts = 1.12 - enter * 0.12 - exitP * 0.10;
+
+    }
+
+    textContent.style.transform =
+        `translate(${tx}px, ${ty}px) scale(${ts})`;
+
+    if (eyebrow) {
+        eyebrow.style.opacity = String(
+            Math.min(enter, exit)
+        );
+        eyebrow.style.transform =
+            `translateY(${(1 - enter) * 14}px)`;
+    }
+
+    if (subtitle) {
+        const subtitleProgress = smooth(localTime, 0.35, 0.35);
+        subtitle.style.opacity = scene.subtitle
+            ? String(Math.min(subtitleProgress, exit))
+            : "0";
+        subtitle.style.transform =
+            `translateY(${(1 - subtitleProgress) * 12}px)`;
+    }
+
+    headline.style.opacity = String(exit);
+
+    headline.querySelectorAll(".word").forEach(word => {
+
+        const start = Number(word.dataset.start);
+
+        const end = Number(word.dataset.end);
+
+        const progress = smooth(localTime, start, 0.24);
+
+        const visible = localTime >= start
+            ? clamp((localTime - start) / 0.14)
+            : 0;
+
+        word.style.opacity = String(visible);
+
+        word.style.transform =
+            `translateY(${(1 - progress) * 32}px)`;
+
+        if (localTime > end + 0.35) {
+
+            word.style.opacity = "1";
+
+            word.style.transform = "translateY(0)";
+
+        }
+
+    });
+
+}
+
+/* TRANSITIONS */
+
+function animateTransition(scene, localTime) {
+
+    const duration = scene.end - scene.start;
+
+    const exitStart = Math.max(0, duration - 0.30);
+
+    const entering = smooth(localTime, 0, 0.25);
+
+    const exiting = smooth(localTime, exitStart, 0.30);
+
+    if (scene.transition === "fade") {
+
+        transitionOverlay.style.opacity = String(
+            Math.max(0, exiting * 0.45 - (1 - entering) * 0.45)
+        );
+
+    }
+
+    else if (scene.transition === "zoom-out") {
+
+        transitionOverlay.style.opacity = String(
+            Math.max(0, exiting * 0.25 - (1 - entering) * 0.25)
+        );
+
+    }
+
+    else {
+
+        transitionOverlay.style.opacity = "0";
+
+    }
+
+}
+
+/* FRAME RENDERER */
+
+function renderFrame(t) {
+
+    t = Math.max(0, Number(t) || 0);
+
+    const index = getSceneIndex(t);
+
+    if (progressFill) {
+        progressFill.style.width =
+            `${clamp(t / totalDuration) * 100}%`;
+    }
+
+    if (index === -1) {
+
+        imageCard.style.opacity = "0";
+
+        backgroundImage.style.opacity = "0";
+
+        headline.style.opacity = "0";
+
+        if (eyebrow) eyebrow.style.opacity = "0";
+
+        if (subtitle) subtitle.style.opacity = "0";
+
+        transitionOverlay.style.opacity = "0";
+
+        return;
+
+    }
+
+    if (index !== currentSceneIndex) {
+
+        prepareScene(index);
+
+    }
+
+    const scene = scenes[index];
+
+    const localTime = t - scene.start;
+
+    animateImage(scene, localTime);
+
+    animateBackground(scene, localTime);
+
+    animateText(scene, localTime);
+
+    animateTransition(scene, localTime);
+
+}
+
+/* RENDER ENGINE SUPPORT */
+
+if (typeof gm !== "undefined" && gm.onFrame) {
+
+    gm.onFrame((t) => {
+
+        renderFrame(t);
+
+    });
+
+}
+
+/* BROWSER PREVIEW */
+
+else {
+
+    const previewStart = performance.now();
+
+    (function preview() {
+
+        const elapsed =
+            (performance.now() - previewStart) / 1000;
+
+        renderFrame(elapsed % totalDuration);
+
+        requestAnimationFrame(preview);
+
+    })();
+
+}
+
+</script>
+
+</body>
+</html>

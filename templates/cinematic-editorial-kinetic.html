@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" data-width="1920" data-height="1080" data-fps="24" data-duration="20">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinematic Editorial Kinetic Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0d;
+    --surface: #101820;
+    --white: #f4f3ee;
+    --muted: #b8bec6;
+    --accent: #f5b82e;
+    --accent-ink: #101010;
+    --safe-x: 8%;
+    --safe-y: 11%;
+    --card-radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Montserrat', system-ui, sans-serif;
+  }
+
+  #canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #14222e 0%, var(--bg) 75%);
+  }
+
+  /* 1. DUAL-LAYER BACKGROUND + SCRIM + FILM VIGNETTE */
+  .bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .bg-layer img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.45) contrast(1.1) saturate(0.92);
+    will-change: transform, opacity;
+  }
+
+  #bgPrev { opacity: 0; }
+  #bgCurr { opacity: 0; }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.52) 50%, rgba(0, 0, 0, 0.72) 100%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, transparent 48%, rgba(0, 0, 0, 0.42) 100%);
+  }
+
+  .film-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.65);
+  }
+
+  /* 2. KINETIC GEOMETRY ACCENTS */
+  .ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 980px;
+    height: 980px;
+    margin: -490px 0 0 -490px;
+    border-radius: 50%;
+    border: 2px dashed rgba(245, 184, 46, 0.14);
+    z-index: 2;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .side-line {
+    position: absolute;
+    z-index: 4;
+    top: 15%;
+    bottom: 15%;
+    width: 1px;
+    background: linear-gradient(transparent, rgba(255, 255, 255, 0.14), transparent);
+  }
+  .side-line.left { left: 4%; }
+  .side-line.right { right: 4%; }
+
+  /* 3. TOPBAR & FOOTER */
+  .topbar {
+    position: absolute;
+    z-index: 20;
+    top: 5%;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 4px;
+    background: var(--accent);
+  }
+
+  .footer {
+    position: absolute;
+    z-index: 20;
+    bottom: 6%;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.55);
+    text-transform: uppercase;
+  }
+
+  /* 4. IMAGE CARD LAYER */
+  .image-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .image-card {
+    position: absolute;
+    overflow: hidden;
+    opacity: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    will-change: transform, opacity;
+  }
+
+  .image-card img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    will-change: transform;
+  }
+
+  .image-card.right  { width: 36%; height: 62%; right: var(--safe-x); top: 19%; }
+  .image-card.left   { width: 36%; height: 62%; left: var(--safe-x); top: 19%; }
+  .image-card.center { width: 58%; height: 62%; left: 21%; top: 19%; }
+  .image-card.full   { inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+
+  /* 5. TEXT & KINETIC TYPOGRAPHY STAGE */
+  .text-stage {
+    position: absolute;
+    z-index: 10;
+    top: var(--safe-y);
+    bottom: var(--safe-y);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .text-content {
+    width: 100%;
+    position: relative;
+  }
+  .text-content.left   { width: 56%; margin-right: auto; text-align: left; }
+  .text-content.right  { width: 56%; margin-left: auto; text-align: right; }
+  .text-content.center { width: 84%; margin: 0 auto; text-align: center; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  }
+
+  .headline {
+    font-size: 92px;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .w {
+    display: inline-block;
+    margin: 4px 12px 4px 0;
+    vertical-align: baseline;
+    border-radius: 12px;
+    transition: none;
+    will-change: transform, opacity;
+  }
+
+  .w.minor  { font-size: 0.62em; font-weight: 600; color: var(--muted); }
+  .w.normal { color: var(--white); }
+  .w.power  { color: var(--accent); }
+
+  .w.active {
+    color: var(--accent-ink) !important;
+    background: var(--white);
+    padding: 2px 18px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .w.power.active {
+    color: var(--accent-ink) !important;
+    background: var(--accent);
+    box-shadow: 0 14px 34px rgba(245, 184, 46, 0.38);
+  }
+
+  .subtitle {
+    margin-top: 26px;
+    max-width: 720px;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #d6dbe0;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  }
+  .text-content.right .subtitle  { margin-left: auto; }
+  .text-content.center .subtitle { margin-left: auto; margin-right: auto; }
+
+  /* 6. PROGRESS BAR */
+  .progress {
+    position: absolute;
+    z-index: 25;
+    bottom: 3%;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    height: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--white), var(--accent));
+  }
+</style>
+</head>
+<body>
+  <!-- Optional audio track: <audio src="audio.mp3" data-start="0" data-volume="1.0"></audio> -->
+
+  <div id="canvas">
+    <div class="bg-layer">
+      <img id="bgPrev" alt="">
+      <img id="bgCurr" alt="">
+    </div>
+    <div class="scrim"></div>
+    <div class="ring" id="ring"></div>
+    <div class="side-line left"></div>
+    <div class="side-line right"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span id="brandName">CHANNEL / SERIES</span>
+      </div>
+      <div id="chapterLabel">01 / 03</div>
+    </header>
+
+    <div class="image-layer">
+      <div class="image-card right" id="imageCard">
+        <img id="cardImg" alt="">
+      </div>
+    </div>
+
+    <main class="text-stage">
+      <div class="text-content left" id="textContent">
+        <div class="eyebrow" id="eyebrow"></div>
+        <div class="headline" id="headline"></div>
+        <div class="subtitle" id="subtitle"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span id="footerLeft">DOCUMENTARY EDITORIAL</span>
+      <span id="footerRight">1920x1080 • 24FPS</span>
+    </footer>
+
+    <div class="progress">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="film-vignette"></div>
+  </div>
+
+<script>
+// ============================================================================
+// TEMPLATE CONFIGURATION — Replace with your own scenes, images, and timings
+// ============================================================================
+const SCENES = [
+  {
+    start: 0,
+    end: 6.5,
+    chapter: "01 / 03",
+    eyebrow: "THE SHIFT",
+    textLayout: "left",     // "left" | "right" | "center"
+    cardLayout: "right",    // "left" | "right" | "center" | "full" | "none"
+    bgImage: "",            // e.g. "images/bg1.jpg"
+    cardImage: "",          // e.g. "images/card1.jpg"
+    subtitle: "Combining editorial framing with kinetic word-by-word emphasis.",
+    words: [
+      { text: "EVERY",   type: "minor",  start: 0.2, end: 0.7 },
+      { text: "GREAT",   type: "normal", start: 0.7, end: 1.3 },
+      { text: "STORY",   type: "power",  start: 1.3, end: 2.1 },
+      { text: "STARTS",  type: "normal", start: 2.1, end: 2.8 },
+      { text: "WITH",    type: "minor",  start: 2.8, end: 3.3 },
+      { text: "CLARITY", type: "power",  start: 3.3, end: 4.5 }
+    ]
+  },
+  {
+    start: 6.5,
+    end: 13.0,
+    chapter: "02 / 03",
+    eyebrow: "THE CONTRAST",
+    textLayout: "right",
+    cardLayout: "left",
+    bgImage: "",
+    cardImage: "",
+    subtitle: "Dual-layer backgrounds and floating cards keep visual pacing dynamic.",
+    words: [
+      { text: "PACING",  type: "power",  start: 6.8, end: 7.6 },
+      { text: "TURNS",   type: "minor",  start: 7.6, end: 8.1 },
+      { text: "DATA",    type: "normal", start: 8.1, end: 8.9 },
+      { text: "INTO",    type: "minor",  start: 8.9, end: 9.4 },
+      { text: "EMOTION", type: "power",  start: 9.4, end: 10.8 }
+    ]
+  },
+  {
+    start: 13.0,
+    end: 20.0,
+    chapter: "03 / 03",
+    eyebrow: "THE TAKEAWAY",
+    textLayout: "center",
+    cardLayout: "none",
+    bgImage: "",
+    cardImage: "",
+    subtitle: "Drop in your audio, images, and word timestamps to render.",
+    words: [
+      { text: "BUILT",   type: "normal", start: 13.3, end: 14.0 },
+      { text: "FOR",     type: "minor",  start: 14.0, end: 14.5 },
+      { text: "MODERN",  type: "normal", start: 14.5, end: 15.3 },
+      { text: "CREATORS",type: "power",  start: 15.3, end: 17.0 }
+    ]
+  }
+];
+
+const TOTAL_DURATION = parseFloat(document.documentElement.dataset.duration || "20");
+
+const els = {
+  bgPrev: document.getElementById("bgPrev"),
+  bgCurr: document.getElementById("bgCurr"),
+  ring: document.getElementById("ring"),
+  chapter: document.getElementById("chapterLabel"),
+  imageCard: document.getElementById("imageCard"),
+  cardImg: document.getElementById("cardImg"),
+  textContent: document.getElementById("textContent"),
+  eyebrow: document.getElementById("eyebrow"),
+  headline: document.getElementById("headline"),
+  subtitle: document.getElementById("subtitle"),
+  progressFill: document.getElementById("progressFill")
+};
+
+let activeSceneIdx = -1;
+let wordNodes = [];
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+function mountScene(idx) {
+  const scene = SCENES[idx];
+  activeSceneIdx = idx;
+
+  els.chapter.textContent = scene.chapter || "";
+  els.eyebrow.textContent = scene.eyebrow || "";
+  els.subtitle.textContent = scene.subtitle || "";
+
+  els.textContent.className = `text-content ${scene.textLayout || "left"}`;
+
+  if (scene.cardLayout && scene.cardLayout !== "none" && scene.cardImage) {
+    els.imageCard.className = `image-card ${scene.cardLayout}`;
+    els.cardImg.src = scene.cardImage;
+    els.imageCard.style.display = "block";
+  } else {
+    els.imageCard.style.display = "none";
+  }
+
+  if (scene.bgImage) {
+    els.bgPrev.src = els.bgCurr.src || scene.bgImage;
+    els.bgCurr.src = scene.bgImage;
+  }
+
+  els.headline.innerHTML = "";
+  wordNodes = (scene.words || []).map((w) => {
+    const span = document.createElement("span");
+    span.className = `w ${w.type || "normal"}`;
+    span.textContent = w.text;
+    els.headline.appendChild(span);
+    return { node: span, data: w };
+  });
+}
+
+function renderAt(t) {
+  const progress = clamp(t / TOTAL_DURATION, 0, 1);
+  els.progressFill.style.width = `${(progress * 100).toFixed(2)}%`;
+  els.ring.style.transform = `rotate(${(t * 6).toFixed(2)}deg)`;
+
+  let idx = SCENES.findIndex((s) => t >= s.start && t < s.end);
+  if (idx === -1) idx = SCENES.length - 1;
+  if (idx !== activeSceneIdx) mountScene(idx);
+
+  const scene = SCENES[idx];
+  const localT = t - scene.start;
+  const sceneDur = Math.max(0.1, scene.end - scene.start);
+  const enter = easeOut(localT / 0.45);
+  const exit = localT > sceneDur - 0.35 ? easeOut((sceneDur - localT) / 0.35) : 1;
+  const vis = Math.min(enter, exit);
+
+  els.textContent.style.opacity = vis.toFixed(3);
+  els.textContent.style.transform = `translateY(${((1 - enter) * 24).toFixed(1)}px)`;
+
+  if (els.imageCard.style.display !== "none") {
+    els.imageCard.style.opacity = vis.toFixed(3);
+    els.imageCard.style.transform = `translateY(${((1 - enter) * 30).toFixed(1)}px) scale(${(0.96 + 0.04 * enter).toFixed(4)})`;
+    els.cardImg.style.transform = `scale(${(1 + 0.05 * (localT / sceneDur)).toFixed(4)})`;
+  }
+
+  if (scene.bgImage) {
+    const bgFade = easeOut(localT / 0.6);
+    els.bgCurr.style.opacity = bgFade.toFixed(3);
+    els.bgPrev.style.opacity = (1 - bgFade).toFixed(3);
+    els.bgCurr.style.transform = `scale(${(1.02 + 0.04 * (localT / sceneDur)).toFixed(4)})`;
+  }
+
+  for (const { node, data } of wordNodes) {
+    const isActive = t >= data.start && t <= data.end;
+    const isSpoken = t > data.end;
+    node.classList.toggle("active", isActive);
+    node.classList.toggle("spoken", isSpoken);
+    const scale = isActive ? 1.06 : 1.0;
+    node.style.transform = `scale(${scale})`;
+  }
+}
+
+// HyperFrames deterministic seek hook
+window.__hf = {
+  seek(t) {
+    renderAt(t);
+  }
+};
+
+// Fallback live preview loop when opened directly in a browser
+if (!window.__HF_RENDERING__) {
+  const startMs = performance.now();
+  function tick(now) {
+    const t = ((now - startMs) / 1000) % TOTAL_DURATION;
+    renderAt(t);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

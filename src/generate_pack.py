@@ -250,13 +250,15 @@ Core Pillars:
 """
     (out / "research_brief.md").write_text(brief, encoding="utf-8")
 
-    prompt = f"""Create an intellectual, highly engaging English Video Overview for thinkers, book lovers, and curious minds.
+    min_dur = settings.get("duration_min_minutes", 6)
+    max_dur = settings.get("duration_max_minutes", 8)
+    prompt = f"""Create an intellectual, highly engaging Audio Overview for thinkers, book lovers, and curious minds.
 Channel: {ch_name}
 Topic: {topic}
-Language: Fluent, natural, engaging American English (clear, compelling storytelling tone).
-Style: A deep, mind-expanding podcast conversation between two brilliant thinkers deconstructing the book's most profound lessons, psychological paradoxes, and existential implications.
-Format: Cinematic, thought-provoking, avoiding superficial bullet points; dive straight into the existential, psychological, and transformative core of the idea.
-Typography & Aesthetics: Clean, modern, minimalist visual slides with bold, elegant geometric sans-serif typography (Poppins aesthetic) for all on-screen titles, quotes, and concept breakdowns.
+Language: Fluent, natural, engaging storytelling tone.
+Style: A deep, mind-expanding podcast conversation between two brilliant thinkers deconstructing the topic's most profound lessons, psychological paradoxes, and real-world implications.
+Duration Rule: Keep the complete conversation around {max_dur} minutes ({min_dur} to {max_dur} minutes maximum, NEVER exceed {max_dur} minutes). Pace all points cleanly and deliver a complete, natural conclusion before the {max_dur}-minute mark.
+Focus: Dive straight into the core of the idea with vivid storytelling, clear pacing, and strong verbal hooks.
 """
     (out / "notebooklm_prompt.txt").write_text(prompt, encoding="utf-8")
     print(f"Research pack created: {out}")
