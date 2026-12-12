@@ -1,4 +1,4 @@
-# Full YouTube Automation Pipeline (Local PC Execution)
+﻿# Full YouTube Automation Pipeline (Local PC Execution)
 # This uses your authenticated Google Chrome profile (C:\notebooklm-playwright-profile)
 # where Google NEVER blocks with password or 2FA challenge!
 
@@ -19,9 +19,12 @@ if (Test-Path ".env") {
     Write-Host "Loaded environment variables from .env" -ForegroundColor Gray
 }
 
+$py = "C:\Users\itssa\AppData\Local\Programs\Python\Python312\python.exe"
+if (-not (Test-Path $py)) { $py = "python" }
+
 # 1. Generate Research Pack
 Write-Host "`n[1/5] Generating AI Research Pack..." -ForegroundColor Yellow
-python -m src.generate_pack --settings config/settings.json --output output
+& $py -m src.generate_pack --settings config/settings.json --output output
 
 # 2. Find latest research pack
 $latest = Get-ChildItem output -Directory -Filter "research-*" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -36,34 +39,38 @@ Copy-Item "$($latest.FullName)\research_brief.md" "output\notebooklm_research_br
 Copy-Item "$($latest.FullName)\notebooklm_prompt.txt" "output\notebooklm_prompt.txt" -Force
 Copy-Item "$($latest.FullName)\metadata.json" "output\metadata.json" -Force
 
-# 4. Run NotebookLM Automation with Local Profile
-Write-Host "`n[2/5] Automating Google NotebookLM Video Overview..." -ForegroundColor Yellow
-$profilePath = "C:\notebooklm-playwright-profile"
-python -m src.notebooklm_automation `
+# 4. Run NotebookLM Automation (Audio Only, < 10 min, Single Attempt)
+Write-Host "`n[2/5] Automating Google NotebookLM Audio Overview (<10m, single attempt)..." -ForegroundColor Yellow
+& $py -m src.notebooklm_api_automation `
     --sources "output\notebooklm_research_brief.md" `
     --prompt "output\notebooklm_prompt.txt" `
-    --profile "$profilePath" `
+    --storage-state "storage_state.json" `
     --output "output\notebooklm" `
-    --timeout-minutes 75
+    --media-type audio `
+    --max-audio-minutes 10.0 `
+    --timeout-minutes 20
 
-# 5. Post-Process Video (Auto-trim last 3s outro & hide NotebookLM watermark)
-$videoFile = "output\notebooklm\notebooklm_video.mp4"
-if (Test-Path $videoFile) {
-    Write-Host "`n[3/5] Post-Processing Video (Trimming 3s outro & replacing watermark)..." -ForegroundColor Yellow
-    python -m src.video_processor `
-        --video "$videoFile" `
-        --mode auto `
-        --metadata "output\metadata.json"
+# 5. Render Final 16:9 Template Video (10-15 Google Images + NotebookLM Audio, no post-processing)
+$audioFile = "output\notebooklm\audio.mp3"
+$videoFile = "output\final_video.mp4"
+if (Test-Path $audioFile) {
+    Write-Host "`n[3/5] Rendering Final Template Video (10-15 Google Images + Audio)..." -ForegroundColor Yellow
+    & $py -m src.template_video `
+        --audio "$audioFile" `
+        --metadata "output\metadata.json" `
+        --output "$videoFile" `
+        --max-scenes 15
 } else {
-    Write-Host "`n[WARNING] Video file not found at $videoFile to post-process." -ForegroundColor Yellow
+    Write-Host "`n[ERROR] Audio file not found at $audioFile" -ForegroundColor Red
+    exit 1
 }
 
 # 6. Generate Pro High-CTR Thumbnail
 Write-Host "`n[4/5] Generating Pro High-CTR Thumbnail with AI & Headless Chrome..." -ForegroundColor Yellow
 if (Test-Path "output\metadata.json") {
-    python -m src.thumbnail --metadata "output\metadata.json" --video "$videoFile" --output "output\thumbnail.jpg"
+    & $py -m src.thumbnail --metadata "output\metadata.json" --video "$videoFile" --output "output\thumbnail.jpg"
 } else {
-    python -m src.thumbnail --text "किसान बदलेगा" --output "output\thumbnail.jpg"
+    & $py -m src.thumbnail --text "किसान बदलेगा" --output "output\thumbnail.jpg"
 }
 
 # 7. Upload to YouTube
@@ -72,9 +79,9 @@ if (Test-Path $videoFile) {
     if ($env:YOUTUBE_CLIENT_ID -and $env:YOUTUBE_CLIENT_SECRET -and $env:YOUTUBE_REFRESH_TOKEN) {
         Write-Host "Uploading video to YouTube privately..." -ForegroundColor Cyan
         if (Test-Path "output\thumbnail.jpg") {
-            python -m src.youtube_upload --video "$videoFile" --metadata "output\metadata.json" --privacy private --thumbnail "output\thumbnail.jpg" --result "output\upload_result.json"
+            & $py -m src.youtube_upload --video "$videoFile" --metadata "output\metadata.json" --privacy private --thumbnail "output\thumbnail.jpg" --result "output\upload_result.json"
         } else {
-            python -m src.youtube_upload --video "$videoFile" --metadata "output\metadata.json" --privacy private --result "output\upload_result.json"
+            & $py -m src.youtube_upload --video "$videoFile" --metadata "output\metadata.json" --privacy private --result "output\upload_result.json"
         }
         Write-Host "`n==========================================================" -ForegroundColor Green
         Write-Host "  SUCCESS! Video generated and uploaded to YouTube!" -ForegroundColor Green

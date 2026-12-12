@@ -69,7 +69,7 @@ on:
         description: 'Force fresh run (ignore previous cache/artifacts)'
         required: false
         type: boolean
-        default: false
+        default: true
   schedule:
     - cron: "30 3 * * *" # 09:00 AM IST
 
@@ -198,6 +198,11 @@ jobs:
                 if [ -n "$UP_RES" ]; then
                   echo "Run $rid video was already uploaded to YouTube. Skipping."
                 elif [ -n "$VID" ]; then
+                  # Skip obsolete Hindi video artifacts so we do not reuse old runs
+                  if grep -rqi "Hindi" /tmp/art_check 2>/dev/null; then
+                    echo "Run $rid contains an obsolete Hindi video artifact. Skipping."
+                    continue
+                  fi
                   echo "=========================================================="
                   echo "[RESUME] Found unuploaded video in run $rid!"
                   echo "=========================================================="
@@ -278,7 +283,7 @@ jobs:
             exit 1
           fi
 
-      - name: Generate and download video from NotebookLM (Cloud)
+      - name: Generate and download Audio Overview from NotebookLM (Cloud)
         if: steps.gen_pack.outputs.pipeline_paused != 'true'
         env:
           PYTHONUNBUFFERED: "1"
@@ -288,9 +293,23 @@ jobs:
               --prompt output/notebooklm_prompt.txt \
               --storage-state storage_state.json \
               --output output/notebooklm \
+              --media-type audio \
               --timeout-minutes 75
 
-      - name: Process Video (Trim last 3s, Watermark Removal, Intro & Custom Metadata)
+      - name: Search Google Images & Render 16:9 Template Video
+        if: steps.gen_pack.outputs.pipeline_paused != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python -m src.template_video \
+            --audio output/notebooklm/audio.mp3 \
+            --metadata output/metadata.json \
+            --template context/video_templates/dual_layer_editorial.html \
+            --work-dir output/template_render \
+            --output output/notebooklm/notebooklm_video.mp4
+
+      - name: Process Video (Optional Intro, Trim & Custom Metadata)
         if: steps.gen_pack.outputs.pipeline_paused != 'true'
         env:
           MODE: ${{ inputs.mode || 'auto' }}
@@ -306,6 +325,8 @@ jobs:
           python -m src.video_processor \
             --video output/notebooklm/notebooklm_video.mp4 \
             --mode "$MODE" \
+            --trim-last-seconds 0 \
+            --disable-watermark \
             --intro-url "$INTRO_URL" \
             --trim-start "$TRIM_START" \
             --trim-end "$TRIM_END" \

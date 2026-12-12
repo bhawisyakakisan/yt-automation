@@ -14,6 +14,7 @@ output/*
 !context/images/**/*
 
 storage_state.json
+gemini_storage_state.json
 master_token.json
 *.master_token.json
 
