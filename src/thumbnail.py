@@ -610,7 +610,30 @@ def make_thumbnail(
             shutil.copy(auto_bg, bg_img_path)
             bg_ready = True
 
-    # B. Imagen 3 via GEMINI_API_KEY
+    # B. Gemini Web (named chat + watermark removal, no fallback; skip thumbnail if unavailable)
+    if not bg_ready:
+        storage_state = Path("storage_state.json")
+        if not storage_state.exists():
+            print("[THUMBNAIL] storage_state.json not found; skipping thumbnail (video will upload without thumbnail).")
+            return None
+        try:
+            from src.gemini_web import generate_gemini_web_images
+            print("[THUMBNAIL] Generating background via Gemini Web chat 'Long Video  Thumnails - YT Automation Piplie'...")
+            res = generate_gemini_web_images(
+                [(img_prompt, bg_img_path)],
+                storage_state=storage_state,
+                chat_name="Long Video  Thumnails - YT Automation Piplie",
+                remove_watermark=True,
+            )
+            bg_ready = bool(res.get(bg_img_path))
+        except Exception as exc:
+            print(f"[THUMBNAIL] Gemini Web generation failed ({exc}); skipping thumbnail.")
+            return None
+        if not bg_ready:
+            print("[THUMBNAIL] Gemini Web did not return an image; skipping thumbnail (video will upload without thumbnail).")
+            return None
+
+    # C. Imagen 3 via GEMINI_API_KEY
     gemini_key = os.getenv("GEMINI_API_KEY", "")
     # Resolve AI Prompt Template from context/thumbnail_templates/
     prompt_tpl, chosen_template_name = resolve_prompt_template(template_name=template, fmt_type=fmt_type)

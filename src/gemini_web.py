@@ -92,6 +92,20 @@ def _rotate_google_cookies(storage_state: Path):
         print(f"[GEMINI WEB] Cookie rotation skipped: {exc}")
 
 
+def _remove_gemini_watermark(img_path: Path) -> None:
+    """Crop bottom-right Gemini watermark and resize cleanly to 1280x720."""
+    try:
+        from PIL import Image
+        with Image.open(img_path) as im:
+            im = im.convert("RGB")
+            w, h = im.size
+            cropped = im.crop((0, 0, int(w * 0.94), int(h * 0.94)))
+            resized = cropped.resize((1280, 720), Image.Resampling.LANCZOS)
+            resized.save(img_path, "JPEG", quality=92)
+    except Exception as exc:
+        print(f"[GEMINI WEB] Watermark removal skipped: {exc}")
+
+
 def generate_gemini_web_images(
     prompts: list[tuple[str, Path]],
     storage_state: Path | None = None,
@@ -99,6 +113,8 @@ def generate_gemini_web_images(
     master_token_path: Path | None = None,
     persistent_profile_dir: Path | None = None,
     chat_url_file: Path | None = DEFAULT_CHAT_URL_FILE,
+    chat_name: str | None = None,
+    remove_watermark: bool = False,
 ) -> dict[Path, bool]:
     """Open one persistent Gemini Web chat and generate images for each (prompt, out_path)."""
     results = {out: False for _, out in prompts}
@@ -159,6 +175,16 @@ def generate_gemini_web_images(
             print(f"[GEMINI WEB] Opening chat: {target_url}")
             page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
             page.wait_for_timeout(4000)
+
+            if chat_name and not saved_chat_url:
+                try:
+                    chat_loc = page.locator(f'a:has-text("{chat_name}"), button:has-text("{chat_name}"), [aria-label*="{chat_name}"]')
+                    if chat_loc.count() > 0 and chat_loc.first.is_visible(timeout=4000):
+                        chat_loc.first.click()
+                        page.wait_for_timeout(2500)
+                        print(f"[GEMINI WEB] Opened named chat: {chat_name}")
+                except Exception as exc:
+                    print(f"[GEMINI WEB] Could not select named chat '{chat_name}': {exc}")
 
             # If Google shows Account Chooser for an already-signed-in account, click the first account
             if "accounts.google.com" in page.url and "accountchooser" in page.url:
@@ -275,6 +301,8 @@ def generate_gemini_web_images(
                                     img_el.screenshot(path=str(out_path))
 
                                 if out_path.exists() and out_path.stat().st_size > 5000:
+                                    if remove_watermark:
+                                        _remove_gemini_watermark(out_path)
                                     saved = True
                                     results[out_path] = True
                                     _save_chat_url(chat_url_file, page.url)

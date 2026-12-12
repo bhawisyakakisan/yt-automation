@@ -7,8 +7,8 @@ from src.thumbnail import resolve_template_html
 
 def test_load_context_and_yt_rules():
     ctx = load_context()
-    assert ctx["channel_name"] == "BEYOND THE OBVIOUS"
-    assert "Philosophy" in ctx["niche"] or "Psychology" in ctx["niche"]
+    assert ctx["channel_name"] == "Kisan Badlega"
+    assert "Farming" in ctx["niche"] or "Agriculture" in ctx["niche"]
 
     rules = load_yt_rules()
     assert "title_rules" in rules
