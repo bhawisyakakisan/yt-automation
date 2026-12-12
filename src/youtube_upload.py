@@ -7,10 +7,30 @@ from googleapiclient.http import MediaFileUpload
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 
+def _clean_env(val: str, key_name: str) -> str:
+    if not val:
+        return ""
+    val = val.strip().strip("\"'")
+    if val.startswith(f"{key_name}="):
+        val = val[len(f"{key_name}="):].strip().strip("\"'")
+    # Remove any internal whitespace/newlines that might have crept in from copy-pasting
+    val = "".join(val.split())
+    # Auto-heal Google OAuth tokens missing the leading '1'
+    if key_name == "YOUTUBE_REFRESH_TOKEN" and val.startswith("//"):
+        val = "1" + val
+    return val
+
 def create_client():
-    values = [os.getenv(k) for k in ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")]
+    keys = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
+    values = [_clean_env(os.getenv(k, ""), k) for k in keys]
     if not all(values):
         raise RuntimeError("Set YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN.")
+    
+    # Safe debug info (no secrets leaked)
+    print(f"[AUTH DEBUG] Client ID prefix: {values[0][:20]}... (len: {len(values[0])})")
+    print(f"[AUTH DEBUG] Client Secret length: {len(values[1])}")
+    print(f"[AUTH DEBUG] Refresh Token prefix: {values[2][:10]}... suffix: ...{values[2][-6:]} (len: {len(values[2])})")
+
     creds = Credentials(None, refresh_token=values[2],
         token_uri="https://oauth2.googleapis.com/token", client_id=values[0],
         client_secret=values[1], scopes=SCOPES)
@@ -29,11 +49,11 @@ def upload(video_path, metadata, privacy="private", thumbnail=None):
         raise PermissionError("Public upload blocked by default. Use private/unlisted or deliberately enable ALLOW_PUBLIC_PUBLISH.")
     yt = create_client()
     snippet = {
-        "title": str(metadata.get("title", "Hindi Educational Video"))[:100],
+        "title": str(metadata.get("title", "Educational Video"))[:100],
         "description": str(metadata.get("description", ""))[:5000],
         "categoryId": str(metadata.get("category_id", "27")),
-        "defaultLanguage": "hi",
-        "defaultAudioLanguage": "hi"
+        "defaultLanguage": metadata.get("language_code", "en"),
+        "defaultAudioLanguage": metadata.get("language_code", "en")
     }
     tags = metadata.get("tags", [])
     if isinstance(tags, str):

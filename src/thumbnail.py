@@ -33,15 +33,15 @@ ROOT = Path(__file__).resolve().parents[1]
 FONTS_DIR = ROOT / "context" / "fonts" if (ROOT / "context" / "fonts").is_dir() else (ROOT / "assets" / "fonts")
 
 HTML_TEMPLATE = """<!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Poppins:wght@700;800;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap');
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
     width: 1280px; height: 720px; overflow: hidden;
-    font-family: 'Baloo 2', 'Poppins', sans-serif;
+    font-family: 'Poppins', sans-serif;
     position: relative; background: #000;
   }}
   .bg-image {{
@@ -167,19 +167,55 @@ def populate_prompt_template(
     """Safely populate all template variables [TOPIC], [MAIN HEADLINE], {topic}, etc."""
     headline = meta.get("thumbnail_line1") or default_line1
     subheadline = meta.get("thumbnail_highlight") or default_highlight
-    key_word = meta.get("thumbnail_highlight") or "बंपर मुनाफा"
+    key_word = meta.get("thumbnail_highlight") or "THE MATRIX"
     hook_num = meta.get("thumbnail_stat_num") or default_num
     badge_label = meta.get("thumbnail_top_badge") or default_top
     support_text = meta.get("thumbnail_benefit") or default_benefit
 
+    # Detect theme / philosophical subject from topic
+    topic_lower = topic_str.lower()
+    if any(k in topic_lower for k in ["simulation", "code", "glitch", "matrix"]):
+        visual_subject = "human silhouette reaching towards a cosmic glitching reality matrix with emerald code raining down"
+        existential_insight = "What if every physical sensation and law of physics is lines of code running on an alien ancestor simulation?"
+    elif any(k in topic_lower for k in ["dark forest", "alien", "fermi", "space", "universe"]):
+        visual_subject = "a lone human standing on a desolate asteroid looking into a terrifying silent cosmic void with colossal concealed celestial eyes"
+        existential_insight = "Why cosmic silence is not emptiness, but extreme cosmic paranoia where any civilization that speaks is destroyed."
+    elif any(k in topic_lower for k in ["48 laws", "power", "dark psychology", "machiavelli", "manipulation"]):
+        visual_subject = "a shadowed silhouette playing an ancient golden chess board with fractured classical marble statues"
+        existential_insight = "The ruthless psychological laws of human dominance that historians and kings kept secret."
+    elif any(k in topic_lower for k in ["egg", "weir", "reincarnation", "soul", "god"]):
+        visual_subject = "two glowing universal consciousness figures dissolving into one radiant infinite golden embryo in deep space"
+        existential_insight = "What if every person you have ever loved, hurt, or passed by on the street was actually you at a different point in time?"
+    elif any(k in topic_lower for k in ["kahneman", "thinking", "brain", "bias", "illusion"]):
+        visual_subject = "a surreal anatomical human brain illuminated in neon cyan with glitching cognitive wiring and dual mirrors"
+        existential_insight = "The primitive cognitive illusion in System 1 that makes humans believe they have free will over their daily choices."
+    elif any(k in topic_lower for k in ["sapiens", "civilization", "harari", "myth"]):
+        visual_subject = "a prehistoric campfire casting massive towering shadows of modern skyscrapers and financial markets"
+        existential_insight = "How shared collective fictions and invented stories allowed an insignificant ape to conquer the planet."
+    elif any(k in topic_lower for k in ["marcus", "aurelius", "stoic", "meditations"]):
+        visual_subject = "a cracked Roman emperor marble bust glowing with inner golden resilience amidst falling ash and dark cosmic lightning"
+        existential_insight = "The ancient philosophical operating system for total mental invincibility amidst chaotic empires."
+    else:
+        visual_subject = f"surreal thought-provoking visual metaphor deconstructing {topic_str} with cinematic ray-traced shadows and neon ambient illumination"
+        existential_insight = f"The counterintuitive hidden truth behind {topic_str} that shatters ordinary conventional thinking."
+
     replacements = {
+        # Master Prompt Input Fields
+        "[YOUR TOPIC]": topic_str,
         "[TOPIC]": topic_str,
         "{topic}": topic_str,
         "[MAIN HEADLINE]": headline,
         "{main_headline}": headline,
         "{headline}": headline,
+        "[OPTIONAL SUBHEADING]": subheadline,
         "[SUBHEADLINE]": subheadline,
         "{subheadline}": subheadline,
+        "[CORE VISUAL SUBJECT / METAPHOR / BOOK ARTIFACT]": visual_subject,
+        "[MAIN VISUAL SUBJECT]": visual_subject,
+        "[MAIN SUBJECT]": visual_subject,
+        "[MAIN VISUAL]": visual_subject,
+        "[WHAT VIEWERS WILL QUESTION]": existential_insight,
+        "[KEY WORD / STAT]": hook_num,
         "[KEY WORD]": key_word,
         "[KEY PHRASE]": key_word,
         "{highlight}": subheadline,
@@ -187,16 +223,14 @@ def populate_prompt_template(
         "[TOPIC LABEL]": badge_label,
         "[SUPPORTING TEXT]": support_text,
         "{benefit}": support_text,
-        "[MAIN VISUAL]": f"Indian farmer with modern agricultural setup and healthy lush crops for {topic_str}",
-        "[MAIN SUBJECT]": f"proud Indian farmer in traditional attire showcasing high-yield results for {topic_str}",
-        "[SETTING]": "fertile agricultural fields in India with modern irrigation under bright cinematic daylight",
-        "[SECONDARY VISUAL]": "close-up of farmer holding official documents and fresh high-grade harvest",
-        "[VISUAL 1]": f"close-up of lush healthy soil and crops for {topic_str}",
-        "[VISUAL 2]": f"modern irrigation and smart agricultural setup for {topic_str}",
-        "[VISUAL 3]": f"happy farmer reviewing top-grade high-yield harvest for {topic_str}",
-        "[IMPORTANT DETAIL]": "modern automated irrigation nozzle delivering water to lush green crops",
-        "[BEFORE VISUAL]": "traditional dry agricultural field with low yield and worried farmer",
-        "[AFTER VISUAL]": f"modern prosperous high-yield farm with gushing irrigation and smiling farmer for {topic_str}",
+        "[SETTING]": "dark cinematic cosmic void with dramatic volumetric rim lighting and subtle mysterious atmospheric haze",
+        "[SECONDARY VISUAL]": "illuminated ancient philosophical manuscript and quantum wave breakdown",
+        "[VISUAL 1]": "shattering illusion of ordinary perception",
+        "[VISUAL 2]": "quantum code and hidden psychological wiring",
+        "[VISUAL 3]": "the mind-expanding revelation unlocked",
+        "[IMPORTANT DETAIL]": "the glowing tear in reality exposing the hidden mechanism",
+        "[BEFORE VISUAL]": "the comfortable blind illusion of ordinary life in dull monochromatic tones",
+        "[AFTER VISUAL]": "the mind-shattering glowing revelation of reality unlocked in vivid amber and cosmic cyan",
         "[VS OR COMPARISON BADGE]": "VS",
         "{channel_name}": channel_name,
         "{style_notes}": meta.get("thumbnail_image_prompt") or "",
@@ -208,11 +242,23 @@ def populate_prompt_template(
     return res
 
 def resolve_prompt_template(template_name: str = None, fmt_type: str = None) -> tuple[str, str] | tuple[None, None]:
-    """Resolve AI Prompt template. If template_name is not provided, picks a RANDOM template from context/thumbnail_templates/."""
+    """Resolve AI Prompt template.
+    If template_name is not provided or 'auto', uses master_prompt.txt (if present)
+    or randomly picks from template1.txt to template5.txt.
+    """
     templates_dirs = [
         ROOT / "context" / "thumbnail_templates",
         ROOT / "Context" / "thumbnail_templates"
     ]
+
+    # Check for master_prompt.txt
+    master_file = None
+    for tdir in templates_dirs:
+        if tdir.is_dir():
+            mf = tdir / "master_prompt.txt"
+            if mf.is_file():
+                master_file = mf
+                break
 
     all_txt_templates = []
     for tdir in templates_dirs:
@@ -221,9 +267,13 @@ def resolve_prompt_template(template_name: str = None, fmt_type: str = None) -> 
                 if p.is_file():
                     all_txt_templates.append(p)
 
-    # 1. If explicit template requested (e.g. template1, template2, template5)
-    if template_name and template_name.lower() != "random":
+    # 1. If explicit template requested (e.g. master, template1, template2, template5)
+    if template_name and template_name.lower() not in ["random", "auto"]:
         req = str(template_name).strip().lower()
+        if "master" in req and master_file:
+            print(f"[THUMBNAIL] Using Master Prompt template: {master_file.name}")
+            return master_file.read_text(encoding="utf-8").strip(), master_file.stem
+
         for p in all_txt_templates:
             if req == p.stem.lower() or req in p.stem.lower():
                 try:
@@ -232,7 +282,13 @@ def resolve_prompt_template(template_name: str = None, fmt_type: str = None) -> 
                 except Exception:
                     pass
 
-    # 2. Pick a RANDOM template from available templates (template1.txt to template5.txt)
+    # 2. If master_prompt.txt exists and template_name is 'master' or default:
+    # Use Master Prompt as the primary generator
+    if master_file and (template_name == "master" or not template_name):
+        print(f"[THUMBNAIL] Using KISAN BADLEGA Master Prompt template: {master_file.name}")
+        return master_file.read_text(encoding="utf-8").strip(), master_file.stem
+
+    # 3. Fallback: Pick a RANDOM template from available templates (template1.txt to template5.txt)
     if all_txt_templates:
         chosen = random.choice(all_txt_templates)
         print(f"[THUMBNAIL] Randomly selected High-CTR template: {chosen.name}")
@@ -647,7 +703,7 @@ def _render_pillow_fallback(bg_path: Path, out_path: Path, data: dict):
 
     draw = ImageDraw.Draw(img)
     font_large = ImageFont.load_default()
-    for f_name in ["Baloo2-Bold.ttf", "Mukta-Bold.ttf", "NotoSansDevanagari-Bold.ttf"]:
+    for f_name in ["Poppins-Bold.ttf", "Poppins.ttf", "Baloo2-Bold.ttf", "Mukta-Bold.ttf", "NotoSansDevanagari-Bold.ttf"]:
         fp = FONTS_DIR / f_name
         if fp.is_file():
             try:

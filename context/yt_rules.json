@@ -1,47 +1,47 @@
 {
+  "channel": {
+    "name": "BEYOND THE OBVIOUS",
+    "tagline": "Explore ideas that shatter ordinary thinking.",
+    "niche": "Mind-Bending Book Summaries, Deep Philosophy, Dark Psychology, Craziest Theories & Human Consciousness",
+    "language": "English (US / Global)"
+  },
+
   "title_rules": {
-    "max_length": 85,
-    "language": "Hindi with English branding",
-    "structure": "[मुख्य विषय / जिज्ञासा हुक] | [Kisan bdlega / फायदा]",
-    "tone": "Engaging, Click-worthy, Credible (No fake clickbait)",
+    "max_length": 80,
+    "language": "English",
+    "structure": "[Shocking Premise / Unsolved Paradox] | [Book / Core Theory]",
+    "tone": "Mysterious, High-CTR, Curiosity-Driven, Philosophical, Thought-Provoking (No cheap fake clickbait)",
+    "guidelines": [
+      "Use intense emotional or philosophical hooks (e.g. 'Why Reality Might Be a Code', 'The Law Most People Fear', 'Why Aliens Won't Contact Us').",
+      "Mention the book name or famous theory if it carries strong authority.",
+      "Keep the title punchy, mobile-first, and under 80 characters.",
+      "Trigger existential curiosity or a paradigm shift in the viewer's mind."
+    ],
     "examples": [
-      "सोलर पंप योजना 2026: 80% सब्सिडी के लिए ऐसे करें ऑनलाइन आवेदन | Kisan bdlega",
-      "ड्रिप सिंचाई से कम पानी में बंपर पैदावार: 1 एकड़ से ₹3 लाख मुनाफा | Kisan bdlega",
-      "पॉलीहाउस खेती का पूरा सच: कम जमीन में ₹5 लाख महीना कमाई कैसे करें? | Kisan bdlega"
+      "The Dark Forest Theory: Why We Should Pray Aliens Never Answer",
+      "The 48 Laws of Power: The Darkest Psychology Rules People Hide",
+      "The Simulation Argument: Why Physicists Think Reality Is Not Real",
+      "Thinking, Fast and Slow: The Dangerous Brain Glitch That Controls You",
+      "The Egg Theory: What If Every Human Is Actually Just One Person?"
     ]
   },
+
   "description_rules": {
-    "intro_hook": "स्वागत है 'Kisan bdlega' पर! इस वीडियो में हम बात करेंगे: {topic} के बारे में।",
+    "language": "English",
+    "structure": [
+      "hook_summary",
+      "core_question",
+      "key_takeaways",
+      "chapters",
+      "cta",
+      "hashtags"
+    ],
+    "intro_hook": "Welcome to BEYOND THE OBVIOUS. In this deep dive, we explore: {topic}.",
     "key_sections": [
-      "📌 वीडियो के मुख्य बिंदु (Key Highlights)",
-      "💡 आधुनिक तकनीक और सही तरीका (Step-by-Step Practical Guide)",
-      "💰 कुल लागत, कमाई और सरकारी सब्सिडी (Subsidy & Profit Calculation)",
-      "🔔 चैनल को Subscribe करें: किसान बदलेगा तो देश बदलेगा! 🌾"
-    ],
-    "disclaimer": "डिस्क्लेमर: यह वीडियो केवल शैक्षणिक और सूचनात्मक उद्देश्य के लिए है। किसी भी योजना में आवेदन करने से पहले आधिकारिक वेबसाइट पर नियम जरूर चेक करें।",
-    "default_hashtags": [
-      "#KisanBdlega",
-      "#KhetiBadi",
-      "#SmartFarming",
-      "#IndianAgriculture",
-      "#KisanYojana"
+      "🧠 The Mind-Bending Premise",
+      "📖 Key Book Insights & Deconstructed Theories",
+      "👁️ Why This Changes How You See Reality",
+      "🔔 Subscribe to BEYOND THE OBVIOUS for weekly mind expansions"
     ]
-  },
-  "tags_rules": {
-    "max_tags": 25,
-    "language": "Mix of Hindi & English keywords",
-    "always_include": [
-      "Kisan bdlega",
-      "Kisan Badlega",
-      "Kheti Badi",
-      "Aadhunik Kheti",
-      "Smart Farming India",
-      "Krishi Gyan",
-      "Indian Agriculture",
-      "Kisan Yojana",
-      "Crop Protection",
-      "Organic Farming India"
-    ],
-    "guidance": "Add specific high-search-volume keywords for the crop, machine, or scheme discussed."
   }
 }
