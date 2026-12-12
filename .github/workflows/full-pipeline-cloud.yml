@@ -11,31 +11,6 @@ on:
           - auto
           - custom
         default: auto
-      custom_topic:
-        description: '[Custom] Topic / Subject for NotebookLM video (e.g. History of Internet in India)'
-        required: false
-        type: string
-        default: ''
-      custom_thumbnail_url:
-        description: '[Custom] Thumbnail link (Google Drive / Direct image URL, optional)'
-        required: false
-        type: string
-        default: ''
-      custom_yt_title:
-        description: '[Custom] YouTube Title (optional - auto-generated if blank)'
-        required: false
-        type: string
-        default: ''
-      custom_yt_description:
-        description: '[Custom] YouTube Description (optional - auto-generated if blank)'
-        required: false
-        type: string
-        default: ''
-      custom_yt_tags:
-        description: '[Custom] YouTube Tags comma-separated (optional - e.g. AI, Hindi, Tech)'
-        required: false
-        type: string
-        default: ''
       upload_privacy:
         description: 'YouTube Upload Privacy (private, unlisted, public)'
         required: true
