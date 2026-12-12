@@ -16,26 +16,6 @@ on:
         required: false
         type: string
         default: ''
-      custom_trim_start:
-        description: '[Custom] Trim video from start (seconds or 00:00:05, leave blank for no trim)'
-        required: false
-        type: string
-        default: ''
-      custom_trim_end:
-        description: '[Custom] Trim video end timestamp (e.g. 00:05:00, leave blank for auto 3s trim)'
-        required: false
-        type: string
-        default: ''
-      custom_watermark_url:
-        description: '[Watermark] Custom logo/watermark image link to replace NotebookLM watermark (Google Drive / Direct URL, optional)'
-        required: false
-        type: string
-        default: ''
-      custom_intro_url:
-        description: '[Custom] Intro video link (Google Drive / Direct MP4 URL, optional)'
-        required: false
-        type: string
-        default: ''
       custom_thumbnail_url:
         description: '[Custom] Thumbnail link (Google Drive / Direct image URL, optional)'
         required: false
@@ -308,35 +288,6 @@ jobs:
             --template context/video_templates/dual_layer_editorial.html \
             --work-dir output/template_render \
             --output output/notebooklm/notebooklm_video.mp4
-
-      - name: Process Video (Optional Intro, Trim & Custom Metadata)
-        if: steps.gen_pack.outputs.pipeline_paused != 'true'
-        env:
-          MODE: ${{ inputs.mode || 'auto' }}
-          INTRO_URL: ${{ inputs.custom_intro_url }}
-          TRIM_START: ${{ inputs.custom_trim_start }}
-          TRIM_END: ${{ inputs.custom_trim_end }}
-          WATERMARK_URL: ${{ inputs.custom_watermark_url }}
-          CUSTOM_THUMB: ${{ inputs.custom_thumbnail_url }}
-          CUSTOM_TITLE: ${{ inputs.custom_yt_title }}
-          CUSTOM_DESC: ${{ inputs.custom_yt_description }}
-          CUSTOM_TAGS: ${{ inputs.custom_yt_tags }}
-        run: |
-          python -m src.video_processor \
-            --video output/notebooklm/notebooklm_video.mp4 \
-            --mode "$MODE" \
-            --trim-last-seconds 0 \
-            --disable-watermark \
-            --intro-url "$INTRO_URL" \
-            --trim-start "$TRIM_START" \
-            --trim-end "$TRIM_END" \
-            --watermark-url "$WATERMARK_URL" \
-            --custom-thumbnail-url "$CUSTOM_THUMB" \
-            --thumbnail-out output/thumbnail.jpg \
-            --metadata output/metadata.json \
-            --custom-title "$CUSTOM_TITLE" \
-            --custom-description "$CUSTOM_DESC" \
-            --custom-tags "$CUSTOM_TAGS"
 
       - name: Generate Pro High-CTR YouTube Thumbnail
         if: steps.gen_pack.outputs.pipeline_paused != 'true'
