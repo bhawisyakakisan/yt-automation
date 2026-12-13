@@ -274,7 +274,13 @@ def _whisper_scenes_from_audio(
     try:
         print(f"[WHISPER] Transcribing {audio_path.name} locally (free, no API key)...")
         model = WhisperModel("base", device="cpu", compute_type="int8")
-        segments_iter, _info = model.transcribe(str(audio_path), language="hi", word_timestamps=True)
+        devanagari_prompt = f"यह हिंदी भाषा में एक वीडियो है। विषय: {topic}। किसान, खेती, भारत।"
+        segments_iter, _info = model.transcribe(
+            str(audio_path),
+            language="hi",
+            initial_prompt=devanagari_prompt,
+            word_timestamps=True,
+        )
         segments = [
             {
                 "start": float(seg.start),

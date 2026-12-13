@@ -132,11 +132,13 @@ def download_topic_images(
     candidate_pool: list[str] = []
     seen_pool: set[str] = set()
 
-    queries = [topic, f"{topic} field", f"{topic} crop", f"{topic} agriculture"]
-    for q, _ in prompts_and_paths[:6]:
-        clean_q = re.sub(r"Cinematic dark editorial.*$", "", q, flags=re.I).strip(" :.,")
-        if clean_q and clean_q not in queries:
-            queries.append(clean_q)
+    queries = [
+        topic,
+        f"{topic} farming India",
+        f"{topic} agriculture",
+        f"{topic} crop field",
+        f"{topic} farmer",
+    ]
 
     for q in queries:
         found = _extract_google_image_urls(q, limit=25)
