@@ -182,6 +182,23 @@ def _translate_topic_to_english(topic: str) -> str:
     if not topic or all(ord(c) < 128 for c in topic):
         return topic
 
+    # Explicit crop mapping first so ambiguous words (e.g. तरबूज -> melon) never trigger NSFW results
+    hindi_map = {
+        "तरबूज": "watermelon", "खरबूजा": "muskmelon",
+        "करेले": "bitter gourd", "करेला": "bitter gourd",
+        "टमाटर": "tomato", "आलू": "potato", "प्याज": "onion",
+        "धान": "rice paddy", "गेहूं": "wheat", "मक्का": "corn",
+        "सरसों": "mustard", "कपास": "cotton", "गन्ना": "sugarcane",
+        "मिर्च": "chili pepper", "बैंगन": "eggplant", "गोभी": "cauliflower",
+        "भिंडी": "okra", "लौकी": "bottle gourd", "खीरा": "cucumber",
+        "किसान": "indian farmer", "खेती": "agriculture farming",
+    }
+    matched = [en for hi, en in hindi_map.items() if hi in topic]
+    if matched:
+        res_str = " ".join(dict.fromkeys(matched))
+        print(f"[IMAGE SEARCH] Mapped Hindi topic '{topic}' -> '{res_str}'")
+        return res_str
+
     # Fast free Google Translate endpoint (no API key needed)
     try:
         res = requests.get(
@@ -199,18 +216,7 @@ def _translate_topic_to_english(topic: str) -> str:
     except Exception as exc:
         print(f"[IMAGE SEARCH] Topic translation failed ({exc}); using keyword fallback.")
 
-    # Fallback keyword mapping for common Hindi crops/farming terms
-    hindi_map = {
-        "करेले": "bitter gourd", "करेला": "bitter gourd",
-        "टमाटर": "tomato", "आलू": "potato", "प्याज": "onion",
-        "धान": "rice paddy", "गेहूं": "wheat", "मक्का": "corn",
-        "सरसों": "mustard", "कपास": "cotton", "गन्ना": "sugarcane",
-        "मिर्च": "chili pepper", "बैंगन": "eggplant", "गोभी": "cauliflower",
-        "भिंडी": "okra", "लौकी": "bottle gourd", "खीरा": "cucumber",
-        "किसान": "indian farmer", "खेती": "agriculture farming",
-    }
-    matched = [en for hi, en in hindi_map.items() if hi in topic]
-    return " ".join(matched) if matched else "indian agriculture vegetable farm"
+    return "indian agriculture vegetable farm"
 
 
 def download_topic_images(
