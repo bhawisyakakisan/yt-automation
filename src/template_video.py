@@ -37,7 +37,6 @@ DEFAULT_TEMPLATE = ROOT / "context" / "video_templates" / "dual_layer_editorial.
 LAYOUT_PAIRS = [
     ("right", "left"),
     ("left", "right"),
-    ("center", "center"),
 ]
 IMAGE_ANIMS = ["slide-right", "slide-left", "zoom-out", "slide-up", "zoom"]
 TRANSITIONS = ["push-down", "push-up", "push-right", "push-left", "zoom-out", "fade"]
@@ -217,13 +216,20 @@ def normalize_scenes(
         if not valid_words:
             valid_words = _build_word_timings(s["title"], scene_dur)
 
+        eyebrow_text = s["eyebrow"]
+        subtitle_text = s["subtitle"]
+        if total >= 4 and i == total // 2:
+            eyebrow_text = "🔔 SUBSCRIBE • KISAN BADLEGA"
+        elif i == total - 1:
+            eyebrow_text = "🔔 SUBSCRIBE • KISAN BADLEGA"
+
         final_scenes.append({
             "start": round(s["start"], 2),
             "end": round(s["end"], 2),
             "brand": brand,
-            "eyebrow": s["eyebrow"],
+            "eyebrow": eyebrow_text,
             "title": s["title"],
-            "subtitle": s["subtitle"],
+            "subtitle": subtitle_text,
             "image_prompt": s["image_prompt"],
             "backgroundImage": "",
             "image": "",
@@ -566,7 +572,7 @@ def main():
     ap.add_argument("--output", default="output/notebooklm/notebooklm_video.mp4", help="Output MP4 path")
     ap.add_argument("--storage-state", default="storage_state.json", help="Playwright storage_state.json for Gemini Web")
     ap.add_argument("--fps", type=int, default=24)
-    ap.add_argument("--max-scenes", type=int, default=15)
+    ap.add_argument("--max-scenes", type=int, default=40)
     args = ap.parse_args()
 
     audio_path = Path(args.audio).resolve()
