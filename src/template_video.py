@@ -446,8 +446,9 @@ def generate_scene_images(
         download_topic_images(search_topic, pending_prompts)
 
     valid_count = sum(1 for rel in generated_paths if (images_dir / Path(rel).name).exists() and (images_dir / Path(rel).name).stat().st_size > 8000)
-    if valid_count < 10:
-        raise RuntimeError(f"Only {valid_count} Google images downloaded; at least 10 are required (no fallback).")
+    min_required = min(len(generated_paths), 10)
+    if valid_count < min_required:
+        raise RuntimeError(f"Only {valid_count} Google images downloaded; at least {min_required} are required (no fallback).")
 
     for i, s in enumerate(scenes):
         rel = generated_paths[i % len(generated_paths)]
