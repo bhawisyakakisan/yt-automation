@@ -16,9 +16,24 @@ HEADERS = {
 }
 
 
+BLOCKED_IMAGE_DOMAINS = (
+    "ytimg.com", "youtube.com", "youtu.be",
+    "shutterstock.com", "istockphoto.com", "alamy.com", "gettyimages.com",
+    "dreamstime.com", "123rf.com", "depositphotos.com", "vecteezy.com",
+    "freepik.com", "pinterest.com", "pinimg.com", "gstatic.com", "google.com",
+    "googleusercontent.com/a/", "bing.com", "microsoft.com", "favicon", "logo",
+)
+
+
+def _is_clean_image_url(url: str) -> bool:
+    u = url.lower()
+    return not any(bad in u for bad in BLOCKED_IMAGE_DOMAINS)
+
+
 def _extract_google_image_urls(query: str, limit: int = 25) -> list[str]:
-    """Fetch candidate full-size image URLs from Google Images (with Bing Images fallback)."""
-    encoded = urllib.parse.quote_plus(query)
+    """Fetch candidate full-size image URLs from Google Images (excluding YouTube thumbnails & watermarked stock)."""
+    clean_query = f"{query} real photo -youtube -thumbnail -watermark -shutterstock -istock -ai"
+    encoded = urllib.parse.quote_plus(clean_query)
     google_url = f"https://www.google.com/search?q={encoded}&udm=2&hl=en"
     urls: list[str] = []
 
@@ -37,7 +52,7 @@ def _extract_google_image_urls(query: str, limit: int = 25) -> list[str]:
             for h in hrefs:
                 parsed = urllib.parse.parse_qs(urllib.parse.urlparse(h).query)
                 for u in parsed.get("imgurl", []):
-                    if u.startswith("http") and u not in urls:
+                    if u.startswith("http") and _is_clean_image_url(u) and u not in urls:
                         urls.append(u)
                     if len(urls) >= limit:
                         break
@@ -48,9 +63,8 @@ def _extract_google_image_urls(query: str, limit: int = 25) -> list[str]:
                 html = page.content()
                 for u in re.findall(r'\["(https?://[^"\\]+\.(?:jpg|jpeg|png|webp)(?:\?[^"\\]*)?)",\s*\d+,\s*\d+\]', html, flags=re.I):
                     u = u.replace("\\u003d", "=").replace("\\u0026", "&")
-                    if not any(bad in u.lower() for bad in ("gstatic.com", "google.com", "googleusercontent.com/a/", "favicon", "logo")):
-                        if u not in urls:
-                            urls.append(u)
+                    if _is_clean_image_url(u) and u not in urls:
+                        urls.append(u)
                     if len(urls) >= limit:
                         break
             browser.close()
@@ -64,7 +78,7 @@ def _extract_google_image_urls(query: str, limit: int = 25) -> list[str]:
             res = requests.get(bing_url, headers=HEADERS, timeout=20)
             if res.status_code == 200:
                 for u in re.findall(r'murl&quot;:&quot;(https?://[^&]+)&quot;', res.text):
-                    if u not in urls and not any(bad in u.lower() for bad in ("bing.com", "microsoft.com", "favicon")):
+                    if u not in urls and _is_clean_image_url(u):
                         urls.append(u)
                     if len(urls) >= limit:
                         break

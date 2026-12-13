@@ -274,7 +274,7 @@ def _whisper_scenes_from_audio(
     try:
         print(f"[WHISPER] Transcribing {audio_path.name} locally (free, no API key)...")
         model = WhisperModel("base", device="cpu", compute_type="int8")
-        segments_iter, _info = model.transcribe(str(audio_path), word_timestamps=True)
+        segments_iter, _info = model.transcribe(str(audio_path), language="hi", word_timestamps=True)
         segments = [
             {
                 "start": float(seg.start),
