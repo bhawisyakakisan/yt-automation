@@ -22,6 +22,9 @@ BLOCKED_IMAGE_DOMAINS = (
     "dreamstime.com", "123rf.com", "depositphotos.com", "vecteezy.com",
     "freepik.com", "pinterest.com", "pinimg.com", "gstatic.com", "google.com",
     "googleusercontent.com/a/", "bing.com", "microsoft.com", "favicon", "logo",
+    "krishijagran.com", "kisanofindia.com", "news18.com", "aajtak.in",
+    "abplive.com", "jagran.com", "bhaskar.com", "patrika.com",
+    "zeenews.india.com", "fbcdn.net", "instagram.com",
 )
 
 
@@ -122,38 +125,138 @@ def _save_gradient_fallback(out_path: Path):
     img.save(out_path, "JPEG", quality=90)
 
 
+def _extract_unsplash_urls(query: str, limit: int = 20) -> list[str]:
+    """Fetch clean, text-free, watermark-free photography from Unsplash."""
+    urls: list[str] = []
+    try:
+        res = requests.get(
+            "https://unsplash.com/napi/search/photos",
+            params={"query": query, "per_page": min(limit, 30), "orientation": "landscape"},
+            headers=HEADERS,
+            timeout=15,
+        )
+        if res.status_code == 200:
+            for item in res.json().get("results", []):
+                u = (item.get("urls") or {}).get("regular") or (item.get("urls") or {}).get("full")
+                if u and u not in urls:
+                    urls.append(u)
+    except Exception as exc:
+        print(f"[IMAGE SEARCH] Unsplash search error: {exc}")
+    return urls[:limit]
+
+
+def _extract_wikimedia_urls(query: str, limit: int = 20) -> list[str]:
+    """Fetch clean, real-world photos from Wikimedia Commons."""
+    urls: list[str] = []
+    try:
+        res = requests.get(
+            "https://commons.wikimedia.org/w/api.php",
+            params={
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": f"{query} filetype:bitmap",
+                "gsrnamespace": 6,
+                "gsrlimit": min(limit, 30),
+                "prop": "imageinfo",
+                "iiprop": "url|size",
+                "iiurlwidth": 1280,
+                "format": "json",
+            },
+            headers=HEADERS,
+            timeout=15,
+        )
+        if res.status_code == 200:
+            pages = (res.json().get("query") or {}).get("pages") or {}
+            for page in pages.values():
+                info = (page.get("imageinfo") or [{}])[0]
+                u = info.get("thumburl") or info.get("url")
+                if u and u.lower().endswith((".jpg", ".jpeg", ".png", ".webp")) and u not in urls:
+                    urls.append(u)
+    except Exception as exc:
+        print(f"[IMAGE SEARCH] Wikimedia search error: {exc}")
+    return urls[:limit]
+
+
+def _translate_topic_to_english(topic: str) -> str:
+    """Translate non-ASCII (e.g. Hindi) topic to clean English keywords for image search."""
+    if not topic or all(ord(c) < 128 for c in topic):
+        return topic
+
+    # Fast free Google Translate endpoint (no API key needed)
+    try:
+        res = requests.get(
+            "https://translate.googleapis.com/translate_a/single",
+            params={"client": "gtx", "sl": "auto", "tl": "en", "dt": "t", "q": topic},
+            headers=HEADERS,
+            timeout=8,
+        )
+        if res.status_code == 200:
+            data = res.json()
+            translated = "".join(seg[0] for seg in (data[0] or []) if seg and seg[0]).strip()
+            if translated and all(ord(c) < 128 for c in translated):
+                print(f"[IMAGE SEARCH] Translated topic '{topic}' -> '{translated}'")
+                return translated
+    except Exception as exc:
+        print(f"[IMAGE SEARCH] Topic translation failed ({exc}); using keyword fallback.")
+
+    # Fallback keyword mapping for common Hindi crops/farming terms
+    hindi_map = {
+        "करेले": "bitter gourd", "करेला": "bitter gourd",
+        "टमाटर": "tomato", "आलू": "potato", "प्याज": "onion",
+        "धान": "rice paddy", "गेहूं": "wheat", "मक्का": "corn",
+        "सरसों": "mustard", "कपास": "cotton", "गन्ना": "sugarcane",
+        "मिर्च": "chili pepper", "बैंगन": "eggplant", "गोभी": "cauliflower",
+        "भिंडी": "okra", "लौकी": "bottle gourd", "खीरा": "cucumber",
+        "किसान": "indian farmer", "खेती": "agriculture farming",
+    }
+    matched = [en for hi, en in hindi_map.items() if hi in topic]
+    return " ".join(matched) if matched else "indian agriculture vegetable farm"
+
+
 def download_topic_images(
     topic: str,
     prompts_and_paths: list[tuple[str, Path]],
 ) -> dict[Path, bool]:
-    """Search Google Images for the topic & scene queries and download unique images."""
+    """Search clean photo sources (Unsplash, Wikimedia, then Google/Bing fallback) for the topic."""
     results = {out: False for _, out in prompts_and_paths}
     if not prompts_and_paths:
         return results
 
-    # Collect a pool of topic-relevant URLs from Google Images
+    search_topic = _translate_topic_to_english(topic)
     candidate_pool: list[str] = []
     seen_pool: set[str] = set()
 
     queries = [
-        topic,
-        f"{topic} farming India",
-        f"{topic} agriculture",
-        f"{topic} crop field",
-        f"{topic} farmer",
+        f"{search_topic} farm",
+        f"{search_topic} farming",
+        f"{search_topic} agriculture",
+        f"{search_topic} crop field",
+        search_topic,
     ]
 
+    # 1. Clean, text-free, watermark-free photography first (Unsplash + Wikimedia Commons)
     for q in queries:
-        found = _extract_google_image_urls(q, limit=25)
-        for u in found:
+        for u in _extract_unsplash_urls(q, limit=15) + _extract_wikimedia_urls(q, limit=15):
             if u not in seen_pool:
                 seen_pool.add(u)
                 candidate_pool.append(u)
         if len(candidate_pool) >= len(prompts_and_paths) * 3:
             break
-        time.sleep(0.5)
+        time.sleep(0.3)
 
-    print(f"[IMAGE SEARCH] Found {len(candidate_pool)} Google Image candidates for '{topic}'.")
+    # 2. Google/Bing fallback only if clean sources didn't yield enough
+    if len(candidate_pool) < len(prompts_and_paths) * 2:
+        for q in queries:
+            found = _extract_google_image_urls(q, limit=25)
+            for u in found:
+                if u not in seen_pool:
+                    seen_pool.add(u)
+                    candidate_pool.append(u)
+            if len(candidate_pool) >= len(prompts_and_paths) * 3:
+                break
+            time.sleep(0.5)
+
+    print(f"[IMAGE SEARCH] Found {len(candidate_pool)} clean image candidates for '{topic}'.")
 
     pool_idx = 0
     for idx, (_, out_path) in enumerate(prompts_and_paths, 1):

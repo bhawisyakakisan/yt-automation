@@ -279,7 +279,8 @@ def _whisper_scenes_from_audio(
             str(audio_path),
             language="hi",
             initial_prompt=devanagari_prompt,
-            condition_on_previous_text=False,
+            condition_on_previous_text=True,
+            beam_size=5,
             word_timestamps=True,
         )
         segments = [
@@ -355,10 +356,10 @@ def plan_scenes_from_audio(
     duration: float,
     topic: str,
     brand: str,
-    max_scenes: int = 15,
+    max_scenes: int = 40,
 ) -> list[dict]:
     """Analyze audio.mp3 using key-free local Whisper + evenly spaced scenes (no Gemini API)."""
-    target_count = max(10, min(max_scenes, 15))
+    target_count = max(12, min(max_scenes, int(duration // 8) or 15))
     print("[SCENE DIRECTOR] Using key-free local Whisper + Google Image search (Gemini API reserved for thumbnails only).")
     whisper_scenes = _whisper_scenes_from_audio(audio_path, duration, topic, brand, max_scenes=target_count)
     return whisper_scenes or _fallback_scenes(duration, brand, topic, count=target_count)
