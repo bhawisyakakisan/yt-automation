@@ -273,7 +273,7 @@ def _whisper_scenes_from_audio(
 
     try:
         print(f"[WHISPER] Transcribing {audio_path.name} locally (free, no API key)...")
-        model = WhisperModel("small", device="cpu", compute_type="int8")
+        model = WhisperModel("medium", device="cpu", compute_type="int8")
         devanagari_prompt = f"यह हिंदी भाषा में एक वीडियो है। विषय: {topic}। किसान, खेती, भारत।"
         segments_iter, _info = model.transcribe(
             str(audio_path),
@@ -334,7 +334,15 @@ def _whisper_scenes_from_audio(
                 "words": scene_words or None,
             })
 
-        scenes = normalize_scenes(raw_scenes, duration, brand, topic)
+        # Deduplicate consecutive identical titles/subtitles so text never repeats back-to-back
+        deduped_scenes = []
+        for sc in raw_scenes:
+            if deduped_scenes and sc["subtitle"] == deduped_scenes[-1]["subtitle"]:
+                deduped_scenes[-1]["end"] = max(deduped_scenes[-1]["end"], sc["end"])
+            else:
+                deduped_scenes.append(sc)
+
+        scenes = normalize_scenes(deduped_scenes, duration, brand, topic)
         print(f"[WHISPER] Built {len(scenes)} synced scenes from local transcription.")
         return scenes
     except Exception as exc:
@@ -582,8 +590,9 @@ def main():
         shutil.copy2(brand_logo, work_dir / "brand_logo.png")
 
     duration = get_audio_duration(local_audio)
+    image_topic = meta.get("topic") or topic
     scenes = plan_scenes_from_audio(local_audio, duration, topic, brand, max_scenes=args.max_scenes)
-    scenes = generate_scene_images(scenes, work_dir / "images", max_images=args.max_scenes, topic=topic)
+    scenes = generate_scene_images(scenes, work_dir / "images", max_images=args.max_scenes, topic=image_topic)
 
     out_html = work_dir / "index.html"
     build_template_html(Path(args.template), out_html, scenes, duration, args.fps, meta.get("title", topic), brand)
