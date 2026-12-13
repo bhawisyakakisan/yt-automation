@@ -530,7 +530,11 @@ def render_html_to_mp4(work_dir: Path, audio_path: Path, out_mp4: Path, duration
                 log_every = max(1, fps * 5)
                 for frame_idx in range(total_frames):
                     t = frame_idx / fps
-                    page.evaluate(f"window.__hf ? window.__hf.seek({t:.4f}) : renderAt({t:.4f})")
+                    page.evaluate(
+                        f"(window.__hf && window.__hf.seek) ? window.__hf.seek({t:.4f}) : "
+                        f"(typeof renderAt === 'function' ? renderAt({t:.4f}) : "
+                        f"(typeof renderFrame === 'function' && renderFrame({t:.4f})))"
+                    )
                     frame_bytes = page.screenshot(type="jpeg", quality=90)
                     proc.stdin.write(frame_bytes)
                     if frame_idx % log_every == 0 or frame_idx == total_frames - 1:
