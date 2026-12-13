@@ -520,6 +520,7 @@ def render_html_to_mp4(work_dir: Path, audio_path: Path, out_mp4: Path, duration
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
             page = browser.new_page(viewport={"width": 1920, "height": 1080})
+            page.add_init_script("window.__HF_RENDERING__ = true;")
             page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle", timeout=60000)
             page.evaluate("document.fonts ? document.fonts.ready : Promise.resolve()")
 
@@ -529,7 +530,7 @@ def render_html_to_mp4(work_dir: Path, audio_path: Path, out_mp4: Path, duration
                 log_every = max(1, fps * 5)
                 for frame_idx in range(total_frames):
                     t = frame_idx / fps
-                    page.evaluate(f"renderFrame({t:.4f})")
+                    page.evaluate(f"window.__hf ? window.__hf.seek({t:.4f}) : renderAt({t:.4f})")
                     frame_bytes = page.screenshot(type="jpeg", quality=90)
                     proc.stdin.write(frame_bytes)
                     if frame_idx % log_every == 0 or frame_idx == total_frames - 1:

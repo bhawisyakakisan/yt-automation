@@ -610,6 +610,25 @@ def make_thumbnail(
             shutil.copy(auto_bg, bg_img_path)
             bg_ready = True
 
+    # Resolve AI Prompt Template from context/thumbnail_templates/
+    prompt_tpl, chosen_template_name = resolve_prompt_template(template_name=template, fmt_type=fmt_type)
+    topic_str = meta.get("topic") or meta.get("title") or text or "Indian Agriculture"
+    if prompt_tpl:
+        img_prompt = populate_prompt_template(
+            prompt_tpl=prompt_tpl,
+            meta=meta,
+            topic_str=topic_str,
+            default_line1=default_line1,
+            default_highlight=default_highlight,
+            default_benefit=default_benefit,
+            default_top=default_top,
+            default_num=default_num,
+            channel_name=channel_name
+        )
+        print(f"[THUMBNAIL] Populated AI Template ({chosen_template_name}): {img_prompt[:140]}...")
+    else:
+        img_prompt = meta.get("thumbnail_image_prompt") or default_prompt
+
     # B. Gemini Web (named chat + watermark removal, no fallback; skip thumbnail if unavailable)
     if not bg_ready:
         storage_state = Path("storage_state.json")
@@ -635,24 +654,6 @@ def make_thumbnail(
 
     # C. Imagen 3 via GEMINI_API_KEY
     gemini_key = os.getenv("GEMINI_API_KEY", "")
-    # Resolve AI Prompt Template from context/thumbnail_templates/
-    prompt_tpl, chosen_template_name = resolve_prompt_template(template_name=template, fmt_type=fmt_type)
-    topic_str = meta.get("topic") or meta.get("title") or text or "Indian Agriculture"
-    if prompt_tpl:
-        img_prompt = populate_prompt_template(
-            prompt_tpl=prompt_tpl,
-            meta=meta,
-            topic_str=topic_str,
-            default_line1=default_line1,
-            default_highlight=default_highlight,
-            default_benefit=default_benefit,
-            default_top=default_top,
-            default_num=default_num,
-            channel_name=channel_name
-        )
-        print(f"[THUMBNAIL] Populated AI Template ({chosen_template_name}): {img_prompt[:140]}...")
-    else:
-        img_prompt = meta.get("thumbnail_image_prompt") or default_prompt
     if not bg_ready and gemini_key:
         print("[THUMBNAIL] Attempting Google Imagen 3 generation...")
         bg_ready = generate_imagen3_background(img_prompt, gemini_key, bg_img_path)
