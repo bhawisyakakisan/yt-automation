@@ -218,9 +218,7 @@ def normalize_scenes(
 
         eyebrow_text = s["eyebrow"]
         subtitle_text = s["subtitle"]
-        if total >= 4 and i == total // 2:
-            eyebrow_text = "🔔 SUBSCRIBE • KISAN BADLEGA"
-        elif i == total - 1:
+        if total >= 4 and (i > 0 and (i % 15 == 0 or i == total - 1)):
             eyebrow_text = "🔔 SUBSCRIBE • KISAN BADLEGA"
 
         final_scenes.append({
@@ -362,10 +360,10 @@ def plan_scenes_from_audio(
     duration: float,
     topic: str,
     brand: str,
-    max_scenes: int = 40,
+    max_scenes: int = 60,
 ) -> list[dict]:
     """Analyze audio.mp3 using key-free local Whisper + evenly spaced scenes (no Gemini API)."""
-    target_count = max(12, min(max_scenes, int(duration // 8) or 15))
+    target_count = max(15, min(max_scenes, int(duration // 4) or 30))
     print("[SCENE DIRECTOR] Using key-free local Whisper + Google Image search (Gemini API reserved for thumbnails only).")
     whisper_scenes = _whisper_scenes_from_audio(audio_path, duration, topic, brand, max_scenes=target_count)
     return whisper_scenes or _fallback_scenes(duration, brand, topic, count=target_count)
@@ -572,7 +570,7 @@ def main():
     ap.add_argument("--output", default="output/notebooklm/notebooklm_video.mp4", help="Output MP4 path")
     ap.add_argument("--storage-state", default="storage_state.json", help="Playwright storage_state.json for Gemini Web")
     ap.add_argument("--fps", type=int, default=24)
-    ap.add_argument("--max-scenes", type=int, default=40)
+    ap.add_argument("--max-scenes", type=int, default=60)
     args = ap.parse_args()
 
     audio_path = Path(args.audio).resolve()

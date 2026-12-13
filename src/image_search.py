@@ -233,10 +233,10 @@ def download_topic_images(
     seen_pool: set[str] = set()
 
     queries = [
-        f"{search_topic} farm",
-        f"{search_topic} farming",
-        f"{search_topic} agriculture",
-        f"{search_topic} crop field",
+        f"{search_topic} farm photography",
+        f"{search_topic} farming field",
+        f"{search_topic} agriculture crop",
+        f"{search_topic} fresh harvest",
         search_topic,
     ]
 
