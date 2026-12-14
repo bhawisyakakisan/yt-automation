@@ -37,15 +37,21 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg curl
-          pip install --no-cache-dir faster-whisper
+          pip install --no-cache-dir faster-whisper yt-dlp
 
       - name: Prepare media file
         id: media
         run: |
           mkdir -p output/transcribe
-          if [ -n "${{ github.event.inputs.media_url }}" ]; then
-            curl -L "${{ github.event.inputs.media_url }}" -o output/transcribe/input_media
-            echo "path=output/transcribe/input_media" >> "$GITHUB_OUTPUT"
+          URL="${{ github.event.inputs.media_url }}"
+          if [ -n "$URL" ]; then
+            if echo "$URL" | grep -qE "youtube\.com|youtu\.be"; then
+              yt-dlp -x --audio-format mp3 -o "output/transcribe/input_media.%(ext)s" "$URL"
+              echo "path=output/transcribe/input_media.mp3" >> "$GITHUB_OUTPUT"
+            else
+              curl -L "$URL" -o output/transcribe/input_media
+              echo "path=output/transcribe/input_media" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "path=${{ github.event.inputs.file_path }}" >> "$GITHUB_OUTPUT"
           fi
