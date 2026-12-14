@@ -394,7 +394,7 @@ def plan_scenes_from_audio(
     max_scenes: int = 60,
 ) -> list[dict]:
     """Transcribe audio locally, refine captions with Gemini, and fall back to evenly spaced scenes."""
-    target_count = min(15, max_scenes)
+    target_count = min(max(15, int(duration / 8)), max_scenes)
     whisper_scenes = _whisper_scenes_from_audio(audio_path, duration, topic, brand, max_scenes=target_count)
     if whisper_scenes:
         return _refine_scenes_with_gemini(whisper_scenes, topic)
@@ -466,7 +466,7 @@ def generate_scene_images(
     images_dir.mkdir(parents=True, exist_ok=True)
     generated_paths = []
 
-    unique_count = min(len(scenes), max_images)
+    unique_count = min(15, len(scenes), max_images)
     pending_prompts = []
     for i in range(unique_count):
         img_file = images_dir / f"scene_{i + 1:02d}.jpg"
@@ -487,7 +487,8 @@ def generate_scene_images(
         raise RuntimeError(f"Only {valid_count} Google images downloaded; at least {min_required} are required (no fallback).")
 
     for i, s in enumerate(scenes):
-        rel = generated_paths[i % len(generated_paths)]
+        img_idx = min(len(generated_paths) - 1, (i * len(generated_paths)) // max(1, len(scenes)))
+        rel = generated_paths[img_idx]
         s["image"] = rel
         s["backgroundImage"] = rel
         s.pop("image_prompt", None)
