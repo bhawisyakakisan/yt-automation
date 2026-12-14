@@ -249,17 +249,6 @@ def download_topic_images(
         if len(candidate_pool) >= len(prompts_and_paths) * 3:
             break
         time.sleep(0.4)
-
-    # Wikimedia Commons fallback only if Google Images didn't yield enough
-    if len(candidate_pool) < len(prompts_and_paths) * 2:
-        for q in queries:
-            found = _wikimedia_image_urls(q, limit=len(prompts_and_paths) * 2)
-            for u in found:
-                if u not in seen_pool:
-                    seen_pool.add(u)
-                    candidate_pool.append(u)
-            if len(candidate_pool) >= len(prompts_and_paths) * 3:
-                break
             for u in _extract_unsplash_urls(q, limit=15) + _extract_wikimedia_urls(q, limit=15):
                 if u not in seen_pool:
                     seen_pool.add(u)
