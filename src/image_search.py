@@ -1,5 +1,8 @@
 """Direct Google Image Search & Download for video scene visuals (no Gemini / no API key)."""
+import base64
 import io
+import json
+import os
 import re
 import time
 import urllib.parse
@@ -95,8 +98,44 @@ def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     return urls
 
 
+def _image_has_no_text(jpeg_bytes: bytes) -> bool:
+    """Use Gemini Vision to reject images with overlaid text, watermarks, or thumbnail graphics."""
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        return True
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    try:
+        res = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+            json={
+                "contents": [{
+                    "parts": [
+                        {"text": "Does this image contain any overlaid text, title, watermark, or YouTube thumbnail style graphics? Answer ONLY YES or NO."},
+                        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpeg_bytes).decode("ascii")}},
+                    ]
+                }]
+            },
+            timeout=15,
+        )
+        if res.status_code == 200:
+            ans = (
+                res.json()
+                .get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+                .strip()
+                .upper()
+            )
+            if ans.startswith("YES"):
+                return False
+    except Exception:
+        pass
+    return True
+
+
 def _download_valid_image(url: str, out_path: Path, min_width: int = 500, min_height: int = 300) -> bool:
-    """Download URL, validate dimensions with PIL, and save as JPEG."""
+    """Download URL, validate dimensions & no-text with PIL + Gemini Vision, and save as JPEG."""
     try:
         res = requests.get(url, headers=HEADERS, timeout=15, stream=True)
         if res.status_code != 200:
@@ -108,9 +147,14 @@ def _download_valid_image(url: str, out_path: Path, min_width: int = 500, min_he
             w, h = im.size
             if w < min_width or h < min_height:
                 return False
-            rgb = im.convert("RGB")
+            buf = io.BytesIO()
+            im.convert("RGB").save(buf, "JPEG", quality=92)
+            jpeg_bytes = buf.getvalue()
+            if not _image_has_no_text(jpeg_bytes):
+                print(f"[IMAGE SEARCH] Rejected image with text/thumbnail overlay: {url[:80]}")
+                return False
             out_path.parent.mkdir(parents=True, exist_ok=True)
-            rgb.save(out_path, "JPEG", quality=92)
+            out_path.write_bytes(jpeg_bytes)
             return True
     except Exception:
         return False
@@ -220,11 +264,51 @@ def _translate_topic_to_english(topic: str) -> str:
     return "indian agriculture vegetable farm"
 
 
+def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
+    """Ask Gemini what clean, text-free, real-world photo queries to search for this topic."""
+    fallback = [en_topic, f"{en_topic} field"]
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        return fallback
+
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    prompt = (
+        f"Video topic: {topic}\n"
+        "Give 5 short English Google Image search queries (3-6 words each) to find "
+        "clean, real-world, text-free photographs for this video's scenes. "
+        "Do NOT include words like thumbnail, poster, text, infographic, or YouTube. "
+        "Return ONLY a JSON array of strings."
+    )
+    try:
+        res = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=15,
+        )
+        if res.status_code == 200:
+            text = (
+                res.json()
+                .get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+            )
+            match = re.search(r"\[[\s\S]*?\]", text)
+            if match:
+                queries = [q.strip() for q in json.loads(match.group(0)) if isinstance(q, str) and q.strip()]
+                if queries:
+                    print(f"[IMAGE SEARCH] AI suggested queries: {queries[:5]}")
+                    return queries[:5]
+    except Exception as exc:
+        print(f"[IMAGE SEARCH] AI query generation failed ({exc}); using English fallback.")
+    return fallback
+
+
 def download_topic_images(
     topic: str,
     prompts_and_paths: list[tuple[str, Path]],
 ) -> dict[Path, bool]:
-    """Search Google Images directly using the original topic (no translation)."""
+    """Ask AI what images are needed, then search & download clean images."""
     results = {out: False for _, out in prompts_and_paths}
     if not prompts_and_paths:
         return results
@@ -233,11 +317,7 @@ def download_topic_images(
     seen_pool: set[str] = set()
 
     en_topic = _translate_topic_to_english(topic)
-    queries = [
-        topic,
-        en_topic,
-        f"{en_topic} field",
-    ]
+    queries = _ask_ai_image_queries(topic, en_topic)
 
     # Google Images first with user's clean exclusions
     for q in queries:

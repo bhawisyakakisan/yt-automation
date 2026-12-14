@@ -645,6 +645,18 @@ def make_thumbnail(
                 remove_watermark=True,
             )
             bg_ready = bool(res.get(bg_img_path))
+            if bg_ready:
+                from src.gemini_web import fetch_gemini_web_metadata
+                meta_path = Path("output/metadata.json")
+                if meta_path.exists():
+                    web_meta = fetch_gemini_web_metadata(topic, storage_state)
+                    if web_meta:
+                        existing = json.loads(meta_path.read_text(encoding="utf-8"))
+                        for k in ("title", "description", "tags"):
+                            if web_meta.get(k):
+                                existing[k] = web_meta[k]
+                        meta_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+                        print("[THUMBNAIL] Updated output/metadata.json with Gemini Web title, description & tags.")
         except Exception as exc:
             print(f"[THUMBNAIL] Gemini Web generation failed ({exc}); skipping thumbnail.")
             return None

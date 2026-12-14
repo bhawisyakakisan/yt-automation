@@ -299,12 +299,12 @@ def _whisper_scenes_from_audio(
             subtitle = full_text[:115] + ("..." if len(full_text) > 115 else "")
 
             scene_words = []
-            for wi, w in enumerate(words_list[:5]):
+            for wi, w in enumerate(words_list):
                 scene_words.append({
                     "text": w["text"].strip(".,!?;:\"'"),
                     "start": round(max(0.05, w["start"] - s_start), 2),
                     "end": round(max(0.25, w["end"] - s_start), 2),
-                    "type": "highlight" if wi == 0 else ("power" if wi == min(4, len(words_list) - 1) else "normal"),
+                    "type": "highlight" if wi == 0 else ("power" if wi == len(words_list) - 1 else "normal"),
                 })
 
             raw_scenes.append({
@@ -336,6 +336,56 @@ def _whisper_scenes_from_audio(
         return None
 
 
+def _refine_scenes_with_gemini(scenes: list[dict], topic: str) -> list[dict]:
+    """Use Grok (xAI) or Gemini to clean up transcribed scene titles/subtitles while preserving exact audio timestamps."""
+    grok_key = (os.getenv("GROK_API_KEY") or os.getenv("XAI_API_KEY") or "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if (not grok_key and not gemini_key) or not scenes:
+        return scenes
+
+    payload = [{"index": i, "start": s["start"], "end": s["end"], "text": s["subtitle"]} for i, s in enumerate(scenes)]
+    prompt = (
+        f"Topic: {topic}\n"
+        "Below are ASR-transcribed scenes with exact audio timestamps. "
+        "Fix any ASR spelling/punctuation errors in 'text' and write a short 3-5 word 'title' and clean 'subtitle' (max 110 chars) "
+        "for each scene, keeping the exact spoken meaning so it stays synced with the audio. "
+        "Return ONLY a JSON array of objects with keys: index, title, subtitle.\n"
+        f"{json.dumps(payload, ensure_ascii=False)}"
+    )
+    try:
+        if grok_key:
+            grok_model = os.getenv("GROK_MODEL", "grok-3-mini")
+            res = requests.post(
+                "https://api.x.ai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {grok_key}", "Content-Type": "application/json"},
+                json={"model": grok_model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2},
+                timeout=25,
+            )
+            raw = res.json()["choices"][0]["message"]["content"] if res.status_code == 200 else ""
+        else:
+            model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            res = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}",
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=25,
+            )
+            raw = res.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "") if res.status_code == 200 else ""
+
+        match = re.search(r"\[[\s\S]*\]", raw)
+        if match:
+            for item in json.loads(match.group(0)):
+                idx = item.get("index")
+                if isinstance(idx, int) and 0 <= idx < len(scenes):
+                    if item.get("title"):
+                        scenes[idx]["title"] = str(item["title"]).strip()[:80]
+                    if item.get("subtitle"):
+                        scenes[idx]["subtitle"] = str(item["subtitle"]).strip()[:120]
+            print(f"[SCENE DIRECTOR] Refined {len(scenes)} transcribed scenes with {'Grok' if grok_key else 'Gemini'}.")
+    except Exception as exc:
+        print(f"[SCENE DIRECTOR] AI scene refinement failed ({exc}); keeping raw ASR text.")
+    return scenes
+
+
 def plan_scenes_from_audio(
     audio_path: Path,
     duration: float,
@@ -343,11 +393,12 @@ def plan_scenes_from_audio(
     brand: str,
     max_scenes: int = 60,
 ) -> list[dict]:
-    """Analyze audio.mp3 using key-free local Whisper + evenly spaced scenes (no Gemini API)."""
-    target_count = max(15, min(max_scenes, int(duration // 4) or 30))
-    print("[SCENE DIRECTOR] Using key-free local Whisper + Google Image search (Gemini API reserved for thumbnails only).")
+    """Transcribe audio locally, refine captions with Gemini, and fall back to evenly spaced scenes."""
+    target_count = min(15, max_scenes)
     whisper_scenes = _whisper_scenes_from_audio(audio_path, duration, topic, brand, max_scenes=target_count)
-    return whisper_scenes or _fallback_scenes(duration, brand, topic, count=target_count)
+    if whisper_scenes:
+        return _refine_scenes_with_gemini(whisper_scenes, topic)
+    return _fallback_scenes(duration, brand, topic, count=target_count)
 
 
 def _generate_single_image(prompt: str, out_path: Path, api_key: str) -> bool:
@@ -563,7 +614,7 @@ def main():
     meta = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
     topic = str(meta.get("title", "Deep Dive")).split("|")[0].strip()
 
-    brand = "BEYOND THE OBVIOUS"
+    brand = "KISAN BADLEGA"
     cfg_path = ROOT / "config" / "settings.json"
     if cfg_path.exists():
         try:

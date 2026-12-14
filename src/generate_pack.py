@@ -23,7 +23,7 @@ def load_context():
             except Exception:
                 pass
     return {
-        "channel_name": "BEYOND THE OBVIOUS",
+        "channel_name": "KISAN BADLEGA",
         "niche": "Mind-Bending Book Summaries, Deep Philosophy, Dark Psychology & Craziest Theories",
         "country": "United States",
         "location": "United States",
@@ -45,7 +45,7 @@ def load_yt_rules():
 def generate_metadata(topic, audience, channel_info=None):
     if channel_info is None:
         channel_info = load_context()
-    ch_name = channel_info.get("channel_name", "BEYOND THE OBVIOUS")
+    ch_name = channel_info.get("channel_name", "KISAN BADLEGA")
 
     # Smart English fallback metadata
     fallback = {
@@ -53,14 +53,14 @@ def generate_metadata(topic, audience, channel_info=None):
         "description": (
             f"Welcome to {ch_name}.\n\n"
             f"In this deep dive, we explore: {topic}.\n\n"
-            f"We deconstruct the core psychology, mind-bending philosophical paradoxes, "
-            f"and transformative book insights that shatter conventional thinking.\n\n"
-            f"📌 Subscribe to {ch_name} for weekly deep dives into the craziest theories, "
-            f"hidden psychology, and transformative books that change how you see reality.\n\n"
-            f"#BeyondTheObvious #Philosophy #Psychology #BookSummary #SimulationTheory #DarkPsychology"
+            f"We share practical farming techniques, crop protection tips, modern agriculture "
+            f"insights, and real field solutions for Indian farmers.\n\n"
+            f"📌 Subscribe to {ch_name} for regular farming guides, crop care, "
+            f"and modern agriculture updates.\n\n"
+            f"#KisanBadlega #Farming #Agriculture #IndianFarmer #Kheti"
         ),
         "tags": [
-            ch_name, "Beyond The Obvious", "Book Summary", "Psychology", "Philosophy",
+            ch_name, "Kisan Badlega", "Farming", "Agriculture", "Kisan",
             "Craziest Theories", "Mind Bending Theories", "Simulation Theory", "Deep Thinking",
             "Fermi Paradox", "Dark Psychology", "Cognitive Biases", "Self Improvement Books"
         ],
@@ -93,8 +93,8 @@ def generate_metadata(topic, audience, channel_info=None):
     model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     prompt = (
         f"You are the executive YouTube strategist for the prestigious channel '{ch_name}'.\n"
-        f"Niche: Mind-Bending Book Summaries, Deep Philosophy, Dark Psychology, and Craziest Unsolved Theories.\n"
-        f"Target Audience: USA & Global English thinkers, book lovers, psychology & philosophy enthusiasts.\n"
+        f"Niche: Indian Agriculture, Modern Farming, Crop Care, and Farmer Success Stories.\n"
+        f"Target Audience: Indian farmers, agriculture enthusiasts, and rural growers.\n"
         f"Topic: {topic}\n"
         f"{rules_text}\n"
         "Generate a viral, intellectual, high-CTR YouTube metadata package in natural, captivating English.\n"
@@ -138,7 +138,7 @@ def generate_metadata(topic, audience, channel_info=None):
     return fallback
 
 def main():
-    ap = argparse.ArgumentParser(description="Generate AI Research Pack for Beyond The Obvious")
+    ap = argparse.ArgumentParser(description="Generate AI Research Pack for Kisan Badlega")
     ap.add_argument("--settings", default="config/settings.json")
     ap.add_argument("--output", default="output")
     ap.add_argument("--ideas-file", default="context/topics.csv")
@@ -151,7 +151,7 @@ def main():
 
     settings = json.loads(Path(args.settings).read_text(encoding="utf-8")) if Path(args.settings).exists() else {}
     channel_info = load_context()
-    ch_name = channel_info.get("channel_name", "BEYOND THE OBVIOUS")
+    ch_name = channel_info.get("channel_name", "KISAN BADLEGA")
     ideas_csv = resolve_ideas_csv(ROOT / args.ideas_file if args.ideas_file != "config/ideas.csv" else None)
 
     if args.custom_topic.strip():

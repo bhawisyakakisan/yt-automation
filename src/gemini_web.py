@@ -129,11 +129,13 @@ def generate_gemini_web_images(
         print("[GEMINI WEB] No Chrome profile, storage_state.json, or master_token.json found.")
         return results
 
+
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("[GEMINI WEB] Playwright not installed; skipping browser generation.")
         return results
+
 
     saved_chat_url = _load_saved_chat_url(chat_url_file)
     target_url = merge_url or saved_chat_url or "https://gemini.google.com/app"
@@ -203,6 +205,7 @@ def generate_gemini_web_images(
                     browser.close()
                 return results
 
+
             if page.locator("a:has-text('Sign in'):visible, button:has-text('Sign in'):visible").count() > 0:
                 print(
                     "[GEMINI WEB] Opened in signed-out guest mode (cannot generate images). "
@@ -213,6 +216,7 @@ def generate_gemini_web_images(
                     browser.close()
                 return results
 
+
             input_sel = "div.ql-editor[contenteditable='true'], textarea"
             try:
                 page.wait_for_selector(input_sel, timeout=20000)
@@ -222,6 +226,7 @@ def generate_gemini_web_images(
                 if browser:
                     browser.close()
                 return results
+
 
             for idx, (prompt, out_path) in enumerate(prompts, 1):
                 if out_path.exists() and out_path.stat().st_size > 5000:
@@ -329,3 +334,39 @@ def generate_gemini_web_images(
         print(f"[GEMINI WEB] Browser session error: {exc}")
 
     return results
+
+
+
+def fetch_gemini_web_metadata(topic: str, storage_state: Path) -> dict | None:
+    """Fetch YouTube title, description, and tags from Gemini Web using saved storage_state."""
+    if not storage_state.exists():
+        return None
+    prompt = (
+        f"You are a YouTube strategist for 'KISAN BADLEGA' (Indian farming & agriculture channel).\n"
+        f"Topic: {topic}\n"
+        "Generate a high-CTR Hindi/Hinglish YouTube title (under 80 chars), a clear farming description, "
+        "and 15 relevant tags. Return ONLY a JSON object with keys: title, description, tags (array of strings)."
+    )
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            context = browser.new_context(storage_state=str(storage_state))
+            page = context.new_page()
+            page.goto("https://gemini.google.com/app", wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_timeout(3000)
+            box = page.locator("rich-textarea div[contenteditable='true'], div[contenteditable='true']").first
+            box.click()
+            box.fill(prompt)
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(12000)
+            text = page.locator("model-response, message-content").last.inner_text()
+            browser.close()
+            match = re.search(r"\{[\s\S]*\}", text)
+            if match:
+                data = json.loads(match.group(0))
+                if data.get("title"):
+                    return data
+    except Exception as exc:
+        print(f"[GEMINI WEB] Metadata fetch failed ({exc}); keeping existing metadata.")
+    return None

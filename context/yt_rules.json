@@ -1,33 +1,30 @@
 {
   "channel": {
-    "name": "BEYOND THE OBVIOUS",
-    "tagline": "Explore ideas that shatter ordinary thinking.",
-    "niche": "Mind-Bending Book Summaries, Deep Philosophy, Dark Psychology, Craziest Theories & Human Consciousness",
-    "language": "English (US / Global)"
+    "name": "KISAN BADLEGA",
+    "tagline": "Kisan badlega to desh badlega",
+    "niche": "Modern Farming, Indian Agriculture, Crop Protection, High-Yield Techniques & Farmer Success",
+    "language": "Hindi"
   },
 
   "title_rules": {
     "max_length": 80,
-    "language": "English",
-    "structure": "[Shocking Premise / Unsolved Paradox] | [Book / Core Theory]",
-    "tone": "Mysterious, High-CTR, Curiosity-Driven, Philosophical, Thought-Provoking (No cheap fake clickbait)",
+    "language": "Hindi",
+    "structure": "[Crop / Problem] | [Practical Solution / Modern Technique]",
+    "tone": "Clear, Practical, Trustworthy, High-CTR for Indian Farmers (No fake clickbait)",
     "guidelines": [
-      "Use intense emotional or philosophical hooks (e.g. 'Why Reality Might Be a Code', 'The Law Most People Fear', 'Why Aliens Won't Contact Us').",
-      "Mention the book name or famous theory if it carries strong authority.",
-      "Keep the title punchy, mobile-first, and under 80 characters.",
-      "Trigger existential curiosity or a paradigm shift in the viewer's mind."
+      "Use clear, relatable Hindi/Hinglish hooks focused on yield, cost-saving, or crop protection.",
+      "Mention the crop name or farming technique clearly.",
+      "Keep the title punchy, mobile-first, and under 80 characters."
     ],
     "examples": [
-      "The Dark Forest Theory: Why We Should Pray Aliens Never Answer",
-      "The 48 Laws of Power: The Darkest Psychology Rules People Hide",
-      "The Simulation Argument: Why Physicists Think Reality Is Not Real",
-      "Thinking, Fast and Slow: The Dangerous Brain Glitch That Controls You",
-      "The Egg Theory: What If Every Human Is Actually Just One Person?"
+      "गेहूं में खरपतवार नियंत्रण: कम खर्च में पूरी फसल बचाएं | Kisan Badlega",
+      "सरसों की पैदावार दोगुनी करने का सही तरीका | Modern Farming",
+      "धान में कीट और रोग से बचाव: किसान भाई जरूर देखें"
     ]
   },
 
   "description_rules": {
-    "language": "English",
+    "language": "Hindi",
     "structure": [
       "hook_summary",
       "core_question",
@@ -36,12 +33,12 @@
       "cta",
       "hashtags"
     ],
-    "intro_hook": "Welcome to BEYOND THE OBVIOUS. In this deep dive, we explore: {topic}.",
+    "intro_hook": "Welcome to KISAN BADLEGA. Is video mein hum baat karenge: {topic}.",
     "key_sections": [
-      "🧠 The Mind-Bending Premise",
-      "📖 Key Book Insights & Deconstructed Theories",
-      "👁️ Why This Changes How You See Reality",
-      "🔔 Subscribe to BEYOND THE OBVIOUS for weekly mind expansions"
+      "🌾 मुख्य समस्या और सही जानकारी",
+      "🚜 आधुनिक खेती और फसल सुरक्षा के तरीके",
+      "💡 किसान भाइयों के लिए जरूरी सुझाव",
+      "🔔 Subscribe to KISAN BADLEGA for modern farming & agriculture updates"
     ]
   }
 }
