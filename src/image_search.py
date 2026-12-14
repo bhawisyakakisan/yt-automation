@@ -33,14 +33,15 @@ def _is_clean_image_url(url: str) -> bool:
     return not any(bad in u for bad in BLOCKED_IMAGE_DOMAINS)
 
 
-def _extract_google_image_urls(query: str, limit: int = 25) -> list[str]:
+def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     """Fetch candidate full-size image URLs from Google Images (excluding YouTube thumbnails & watermarked stock)."""
     clean_query = (
-        f"{query} photography -poster -infographic -quote -status -banner -text "
-        "-youtube -thumbnail -watermark -shutterstock -istock -ai"
+        f"{query} Indian agriculture farming field photo -poster -infographic -thumbnail "
+        "-banner -text -typography -quote -logo -watermark -shutterstock -istock "
+        "-illustration -cartoon -vector -ai"
     )
     encoded = urllib.parse.quote_plus(clean_query)
-    google_url = f"https://www.google.com/search?q={encoded}&udm=2&hl=en"
+    google_url = f"https://www.google.com/search?q={encoded}&udm=2&hl=en&safe=active"
     urls: list[str] = []
 
     # 1. Google Images via Playwright (extracts imgurl= links & large loaded images)
