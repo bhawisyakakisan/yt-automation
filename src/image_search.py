@@ -223,44 +223,42 @@ def download_topic_images(
     topic: str,
     prompts_and_paths: list[tuple[str, Path]],
 ) -> dict[Path, bool]:
-    """Search clean photo sources (Unsplash, Wikimedia, then Google/Bing fallback) for the topic."""
+    """Search Google Images directly using the original topic (no translation)."""
     results = {out: False for _, out in prompts_and_paths}
     if not prompts_and_paths:
         return results
 
-    search_topic = _translate_topic_to_english(topic)
     candidate_pool: list[str] = []
     seen_pool: set[str] = set()
 
     queries = [
-        f"{search_topic} farm photography",
-        f"{search_topic} farming field",
-        f"{search_topic} agriculture crop",
-        f"{search_topic} fresh harvest",
-        search_topic,
+        topic,
+        f"{topic} खेती",
+        f"{topic} kheti",
+        f"{topic} farm",
     ]
 
-    # 1. Clean, text-free, watermark-free photography first (Unsplash + Wikimedia Commons)
+    # Google Images first (best accuracy for specific Indian crops like bitter gourd, okra, etc.)
     for q in queries:
-        for u in _extract_unsplash_urls(q, limit=15) + _extract_wikimedia_urls(q, limit=15):
+        found = _extract_google_image_urls(q, limit=25)
+        for u in found:
             if u not in seen_pool:
                 seen_pool.add(u)
                 candidate_pool.append(u)
         if len(candidate_pool) >= len(prompts_and_paths) * 3:
             break
-        time.sleep(0.3)
+        time.sleep(0.4)
 
-    # 2. Google/Bing fallback only if clean sources didn't yield enough
+    # Unsplash/Wikimedia fallback only if Google Images didn't yield enough
     if len(candidate_pool) < len(prompts_and_paths) * 2:
         for q in queries:
-            found = _extract_google_image_urls(q, limit=25)
-            for u in found:
+            for u in _extract_unsplash_urls(q, limit=15) + _extract_wikimedia_urls(q, limit=15):
                 if u not in seen_pool:
                     seen_pool.add(u)
                     candidate_pool.append(u)
             if len(candidate_pool) >= len(prompts_and_paths) * 3:
                 break
-            time.sleep(0.5)
+            time.sleep(0.3)
 
     print(f"[IMAGE SEARCH] Found {len(candidate_pool)} clean image candidates for '{topic}'.")
 
