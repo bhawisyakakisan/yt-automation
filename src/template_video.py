@@ -268,52 +268,33 @@ def _whisper_scenes_from_audio(
     brand: str,
     max_scenes: int = 16,
 ) -> list[dict] | None:
-    """Transcribe audio locally using faster-whisper (no API key needed) and build synced scenes."""
+    """Transcribe audio locally using IndicConformerASR and build synced scenes."""
     try:
-        from faster_whisper import WhisperModel
+        from src.transcribe import transcribe_audio
     except ImportError:
-        print("[WHISPER] faster-whisper not installed; skipping local transcription.")
+        print("[ASR] src.transcribe not available; skipping local transcription.")
         return None
 
     try:
-        print(f"[WHISPER] Transcribing {audio_path.name} locally (free, no API key)...")
-        model = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
-        devanagari_prompt = f"यह हिंदी भाषा में एक वीडियो है। विषय: {topic}। किसान, खेती, भारत।"
-        segments_iter, _info = model.transcribe(
-            str(audio_path),
-            language="hi",
-            initial_prompt=devanagari_prompt,
-            condition_on_previous_text=True,
-            beam_size=5,
-            word_timestamps=True,
-        )
-        segments = [
-            {
-                "start": float(seg.start),
-                "end": float(seg.end),
-                "text": (seg.text or "").strip(),
-                "words": [
-                    {"text": (w.word or "").strip(), "start": float(w.start), "end": float(w.end)}
-                    for w in (seg.words or [])
-                    if (w.word or "").strip()
-                ],
-            }
-            for seg in segments_iter
-            if (seg.text or "").strip()
+        print(f"[ASR] Transcribing {audio_path.name} with IndicConformerASR...")
+        result = transcribe_audio(str(audio_path), language_id="hi", with_timestamps=True)
+        all_words = [
+            {"text": w["word"], "start": float(w["start"]), "end": float(w["end"])}
+            for w in result.get("words", [])
+            if w.get("word")
         ]
-        if not segments:
+        if not all_words:
             return None
 
-        # Group segments into ~max_scenes balanced chunks
-        chunk_size = max(1, (len(segments) + max_scenes - 1) // max_scenes)
+        # Group words into ~max_scenes balanced chunks
+        chunk_size = max(1, (len(all_words) + max_scenes - 1) // max_scenes)
         raw_scenes = []
-        for idx in range(0, len(segments), chunk_size):
-            grp = segments[idx : idx + chunk_size]
-            s_start = grp[0]["start"]
-            s_end = grp[-1]["end"]
-            full_text = " ".join(g["text"] for g in grp).strip()
-            words_list = [w for g in grp for w in g["words"]]
-            headline_words = [w["text"] for w in words_list[:4]] or full_text.split()[:4]
+        for idx in range(0, len(all_words), chunk_size):
+            words_list = all_words[idx : idx + chunk_size]
+            s_start = words_list[0]["start"]
+            s_end = words_list[-1]["end"]
+            full_text = " ".join(w["text"] for w in words_list).strip()
+            headline_words = [w["text"] for w in words_list[:4]]
             title = " ".join(headline_words).strip(".,!?;:\"'") or topic
             subtitle = full_text[:115] + ("..." if len(full_text) > 115 else "")
 

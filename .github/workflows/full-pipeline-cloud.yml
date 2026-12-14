@@ -292,6 +292,7 @@ jobs:
         if: steps.gen_pack.outputs.pipeline_paused != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PYTHONUNBUFFERED: "1"
         run: |
           python -m src.template_video \
