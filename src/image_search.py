@@ -189,7 +189,7 @@ def _translate_topic_to_english(topic: str) -> str:
         "करेले": "bitter gourd", "करेला": "bitter gourd",
         "टमाटर": "tomato", "आलू": "potato", "प्याज": "onion",
         "धान": "rice paddy", "गेहूं": "wheat", "मक्का": "corn",
-        "सरसों": "mustard", "कपास": "cotton", "गन्ना": "sugarcane",
+        "सरसों": "mustard", "कपास": "cotton", "गन्ना": "sugarcane", "गन्ने": "sugarcane",
         "मिर्च": "chili pepper", "बैंगन": "eggplant", "गोभी": "cauliflower",
         "भिंडी": "okra", "लौकी": "bottle gourd", "खीरा": "cucumber",
         "किसान": "indian farmer", "खेती": "agriculture farming",
@@ -232,16 +232,16 @@ def download_topic_images(
     candidate_pool: list[str] = []
     seen_pool: set[str] = set()
 
+    en_topic = _translate_topic_to_english(topic)
     queries = [
         topic,
-        f"{topic} खेती",
-        f"{topic} kheti",
-        f"{topic} farm",
+        en_topic,
+        f"{en_topic} field",
     ]
 
-    # Google Images first (best accuracy for specific Indian crops like bitter gourd, okra, etc.)
+    # Google Images first with user's clean exclusions
     for q in queries:
-        found = _extract_google_image_urls(q, limit=25)
+        found = _extract_google_image_urls(q, limit=len(prompts_and_paths) * 2)
         for u in found:
             if u not in seen_pool:
                 seen_pool.add(u)
@@ -250,9 +250,16 @@ def download_topic_images(
             break
         time.sleep(0.4)
 
-    # Unsplash/Wikimedia fallback only if Google Images didn't yield enough
+    # Wikimedia Commons fallback only if Google Images didn't yield enough
     if len(candidate_pool) < len(prompts_and_paths) * 2:
         for q in queries:
+            found = _wikimedia_image_urls(q, limit=len(prompts_and_paths) * 2)
+            for u in found:
+                if u not in seen_pool:
+                    seen_pool.add(u)
+                    candidate_pool.append(u)
+            if len(candidate_pool) >= len(prompts_and_paths) * 3:
+                break
             for u in _extract_unsplash_urls(q, limit=15) + _extract_wikimedia_urls(q, limit=15):
                 if u not in seen_pool:
                     seen_pool.add(u)
