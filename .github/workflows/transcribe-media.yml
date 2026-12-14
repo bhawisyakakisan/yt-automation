@@ -39,7 +39,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg curl
           pip install --no-cache-dir yt-dlp torch torchaudio
           pip install --no-cache-dir "nemo_toolkit[asr] @ git+https://github.com/AI4Bharat/NeMo.git@nemo-v2"
-          pip install --no-cache-dir --force-reinstall --no-deps pytorch-lightning==2.1.4 setuptools==69.5.1
+          pip install --no-cache-dir --force-reinstall --no-deps pytorch-lightning==2.1.4 setuptools==69.5.1 pyarrow==16.1.0
 
       - name: Prepare media file
         id: media
