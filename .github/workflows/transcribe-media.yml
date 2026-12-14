@@ -32,12 +32,13 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install ffmpeg and faster-whisper
+      - name: Install ffmpeg and IndicConformerASR dependencies
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg curl
-          pip install --no-cache-dir faster-whisper yt-dlp
+          pip install --no-cache-dir yt-dlp torch torchaudio
+          pip install --no-cache-dir "nemo_toolkit[asr] @ git+https://github.com/AI4Bharat/NeMo.git@nemo-v2"
 
       - name: Prepare media file
         id: media
@@ -56,27 +57,20 @@ jobs:
             echo "path=${{ github.event.inputs.file_path }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Transcribe with faster-whisper
+      - name: Transcribe with IndicConformerASR
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python - << 'EOF'
           from pathlib import Path
-          from faster_whisper import WhisperModel
+          from src.transcribe import transcribe_audio
 
           media_path = "${{ steps.media.outputs.path }}"
           lang = "${{ github.event.inputs.language }}" or "hi"
-          model_size = "${{ github.event.inputs.model_size }}" or "large-v3-turbo"
 
-          model = WhisperModel(model_size, device="cpu", compute_type="int8")
-          segs, _ = model.transcribe(
-              media_path,
-              language=lang,
-              condition_on_previous_text=True,
-              beam_size=5,
-              word_timestamps=True,
-          )
+          result = transcribe_audio(media_path, language_id=lang, with_timestamps=True)
+          words = result["words"]
 
-          lines = []
-          srt_lines = []
           def fmt_ts(sec: float) -> str:
               h = int(sec // 3600)
               m = int((sec % 3600) // 60)
@@ -84,12 +78,13 @@ jobs:
               ms = int((sec - int(sec)) * 1000)
               return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
-          for idx, seg in enumerate(segs, 1):
-              txt = (seg.text or "").strip()
-              if not txt:
-                  continue
-              lines.append(f"[{seg.start:.2f}s - {seg.end:.2f}s] {txt}")
-              srt_lines.append(f"{idx}\n{fmt_ts(seg.start)} --> {fmt_ts(seg.end)}\n{txt}\n")
+          lines = [f"[{w['start']:.2f}s - {w['end']:.2f}s] {w['word']}" for w in words]
+          srt_lines = []
+          chunk_size = 8
+          for idx, i in enumerate(range(0, len(words), chunk_size), 1):
+              chunk = words[i : i + chunk_size]
+              txt = " ".join(w["word"] for w in chunk)
+              srt_lines.append(f"{idx}\n{fmt_ts(chunk[0]['start'])} --> {fmt_ts(chunk[-1]['end'])}\n{txt}\n")
 
           out_dir = Path("output/transcribe")
           out_dir.mkdir(parents=True, exist_ok=True)
