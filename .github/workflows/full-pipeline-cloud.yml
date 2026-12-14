@@ -66,6 +66,9 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip install playwright
+          pip install --no-cache-dir torch torchaudio
+          pip install --no-cache-dir "nemo_toolkit[asr] @ git+https://github.com/AI4Bharat/NeMo.git@nemo-v2"
+          pip install --no-cache-dir --force-reinstall --no-deps pytorch-lightning==2.1.4 setuptools==69.5.1 pyarrow==16.1.0
           python -m playwright install --with-deps chromium
 
       - name: Restore NotebookLM Session
@@ -251,6 +254,39 @@ jobs:
               --output output/notebooklm \
               --media-type audio \
               --timeout-minutes 75
+
+      - name: Transcribe Audio with IndicConformerASR
+        if: steps.gen_pack.outputs.pipeline_paused != 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - << 'EOF'
+          from pathlib import Path
+          from src.transcribe import transcribe_audio
+
+          result = transcribe_audio("output/notebooklm/audio.mp3", language_id="hi", with_timestamps=True)
+          words = result["words"]
+
+          def fmt_ts(sec: float) -> str:
+              h = int(sec // 3600)
+              m = int((sec % 3600) // 60)
+              s = int(sec % 60)
+              ms = int((sec - int(sec)) * 1000)
+              return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+          lines = [f"[{w['start']:.2f}s - {w['end']:.2f}s] {w['word']}" for w in words]
+          srt_lines = []
+          chunk_size = 8
+          for idx, i in enumerate(range(0, len(words), chunk_size), 1):
+              chunk = words[i : i + chunk_size]
+              txt = " ".join(w["word"] for w in chunk)
+              srt_lines.append(f"{idx}\n{fmt_ts(chunk[0]['start'])} --> {fmt_ts(chunk[-1]['end'])}\n{txt}\n")
+
+          out_dir = Path("output/transcribe")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          (out_dir / "transcript.txt").write_text("\n".join(lines), encoding="utf-8")
+          (out_dir / "transcript.srt").write_text("\n".join(srt_lines), encoding="utf-8")
+          EOF
 
       - name: Search Google Images & Render 16:9 Template Video
         if: steps.gen_pack.outputs.pipeline_paused != 'true'
