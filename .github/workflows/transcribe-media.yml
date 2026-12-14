@@ -1,0 +1,108 @@
+name: Transcribe Audio or Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_path:
+        description: "Path to audio/video file in repo (e.g. output/test_1min/audio.mp3)"
+        required: false
+        default: "output/test_1min/audio.mp3"
+      media_url:
+        description: "Optional direct URL to audio/video file (overrides file_path)"
+        required: false
+        default: ""
+      language:
+        description: "Language code (e.g. hi, en)"
+        required: false
+        default: "hi"
+      model_size:
+        description: "Whisper model (large-v3-turbo, medium, small)"
+        required: false
+        default: "large-v3-turbo"
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg and faster-whisper
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources || true
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg curl
+          pip install --no-cache-dir faster-whisper
+
+      - name: Prepare media file
+        id: media
+        run: |
+          mkdir -p output/transcribe
+          if [ -n "${{ github.event.inputs.media_url }}" ]; then
+            curl -L "${{ github.event.inputs.media_url }}" -o output/transcribe/input_media
+            echo "path=output/transcribe/input_media" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=${{ github.event.inputs.file_path }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Transcribe with faster-whisper
+        run: |
+          python - << 'EOF'
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+
+          media_path = "${{ steps.media.outputs.path }}"
+          lang = "${{ github.event.inputs.language }}" or "hi"
+          model_size = "${{ github.event.inputs.model_size }}" or "large-v3-turbo"
+
+          model = WhisperModel(model_size, device="cpu", compute_type="int8")
+          segs, _ = model.transcribe(
+              media_path,
+              language=lang,
+              condition_on_previous_text=True,
+              beam_size=5,
+              word_timestamps=True,
+          )
+
+          lines = []
+          srt_lines = []
+          def fmt_ts(sec: float) -> str:
+              h = int(sec // 3600)
+              m = int((sec % 3600) // 60)
+              s = int(sec % 60)
+              ms = int((sec - int(sec)) * 1000)
+              return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+          for idx, seg in enumerate(segs, 1):
+              txt = (seg.text or "").strip()
+              if not txt:
+                  continue
+              lines.append(f"[{seg.start:.2f}s - {seg.end:.2f}s] {txt}")
+              srt_lines.append(f"{idx}\n{fmt_ts(seg.start)} --> {fmt_ts(seg.end)}\n{txt}\n")
+
+          out_dir = Path("output/transcribe")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          (out_dir / "transcript.txt").write_text("\n".join(lines), encoding="utf-8")
+          (out_dir / "transcript.srt").write_text("\n".join(srt_lines), encoding="utf-8")
+          print("\n".join(lines))
+          EOF
+
+      - name: Write summary
+        run: |
+          echo "### Transcript" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat output/transcribe/transcript.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload transcript artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: transcript
+          path: |
+            output/transcribe/transcript.txt
+            output/transcribe/transcript.srt
