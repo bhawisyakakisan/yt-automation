@@ -286,8 +286,8 @@ def _whisper_scenes_from_audio(
         if not all_words:
             return None
 
-        # Group words into ~max_scenes balanced chunks
-        chunk_size = max(1, (len(all_words) + max_scenes - 1) // max_scenes)
+        # Group words into short 8-10 word chunks so captions stay 1-2 lines and synced with audio
+        chunk_size = min(10, max(6, (len(all_words) + max_scenes - 1) // max_scenes))
         raw_scenes = []
         for idx in range(0, len(all_words), chunk_size):
             words_list = all_words[idx : idx + chunk_size]

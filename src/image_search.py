@@ -330,6 +330,14 @@ def download_topic_images(
             break
         time.sleep(0.4)
 
+    # Top up with clean, text-free photography from Unsplash & Wikimedia Commons
+    if len(candidate_pool) < len(prompts_and_paths) * 2:
+        for extractor in (_extract_unsplash_urls, _extract_wikimedia_urls):
+            for u in extractor(en_topic, limit=15):
+                if u not in seen_pool:
+                    seen_pool.add(u)
+                    candidate_pool.append(u)
+
     print(f"[IMAGE SEARCH] Found {len(candidate_pool)} clean image candidates for '{topic}'.")
 
     pool_idx = 0
