@@ -101,7 +101,18 @@ def main():
         except Exception:
             pass
 
-    metadata = json.loads(Path(a.metadata).read_text(encoding="utf-8"))
+    meta_path = Path(a.metadata)
+    if meta_path.is_dir():
+        candidate = meta_path / meta_path.name
+        if candidate.is_file():
+            meta_path = candidate
+        else:
+            json_files = sorted(meta_path.glob("*.json"))
+            if not json_files:
+                raise FileNotFoundError(f"No JSON metadata file found in directory: {meta_path}")
+            meta_path = json_files[0]
+
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
     result = upload(a.video, metadata, a.privacy, a.thumbnail)
     Path(a.result).parent.mkdir(parents=True, exist_ok=True)
     Path(a.result).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
