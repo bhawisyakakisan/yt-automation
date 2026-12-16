@@ -252,10 +252,11 @@ Core Pillars:
 
     min_dur = settings.get("duration_min_minutes", 6)
     max_dur = settings.get("duration_max_minutes", 8)
-    prompt = f"""Create an intellectual, highly engaging Audio Overview for thinkers, book lovers, and curious minds.
+    lang = settings.get("language", "Hindi")
+    prompt = f"""Create an intellectual, highly engaging Audio Overview in {lang}.
 Channel: {ch_name}
 Topic: {topic}
-Language: Fluent, natural, engaging storytelling tone.
+Language: {lang} ONLY. Speak the entire conversation in natural, fluent, engaging {lang} (do not speak in English).
 Style: A deep, mind-expanding podcast conversation between two brilliant thinkers deconstructing the topic's most profound lessons, psychological paradoxes, and real-world implications.
 Duration Rule: Keep the complete conversation around {max_dur} minutes ({min_dur} to {max_dur} minutes maximum, NEVER exceed {max_dur} minutes). Pace all points cleanly and deliver a complete, natural conclusion before the {max_dur}-minute mark.
 Focus: Dive straight into the core of the idea with vivid storytelling, clear pacing, and strong verbal hooks.

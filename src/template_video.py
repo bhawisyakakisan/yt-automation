@@ -348,7 +348,7 @@ def _refine_scenes_with_gemini(scenes: list[dict], topic: str) -> list[dict]:
         f"Topic: {topic}\n"
         "Below are ASR-transcribed scenes with exact audio timestamps. "
         "Fix any ASR spelling/punctuation errors in 'text' and write a short 3-5 word 'title' and clean 'subtitle' (max 110 chars) "
-        "for each scene, keeping the exact spoken meaning so it stays synced with the audio. "
+        "in Hindi (Devanagari script) for each scene, keeping the exact spoken meaning so it stays synced with the audio. "
         "Return ONLY a JSON array of objects with keys: index, title, subtitle.\n"
         f"{json.dumps(payload, ensure_ascii=False)}"
     )
