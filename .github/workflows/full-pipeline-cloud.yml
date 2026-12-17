@@ -261,11 +261,29 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python - << 'EOF'
+          import subprocess
           from pathlib import Path
           from src.transcribe import transcribe_audio
 
-          result = transcribe_audio("output/notebooklm/audio.mp3", language_id="hi", with_timestamps=True)
-          words = result["words"]
+          chunk_dir = Path("output/transcribe/chunks")
+          chunk_dir.mkdir(parents=True, exist_ok=True)
+          subprocess.run([
+              "ffmpeg", "-y", "-i", "output/notebooklm/audio.mp3",
+              "-ar", "16000", "-ac", "1", "-f", "segment", "-segment_time", "30",
+              str(chunk_dir / "chunk_%03d.wav"),
+          ], check=True)
+
+          words = []
+          for idx, chunk_path in enumerate(sorted(chunk_dir.glob("chunk_*.wav"))):
+              offset = idx * 30.0
+              res = transcribe_audio(str(chunk_path), language_id="hi", with_timestamps=True)
+              for w in res["words"]:
+                  words.append({
+                      "word": w["word"],
+                      "start": w["start"] + offset,
+                      "end": w["end"] + offset,
+                  })
+              chunk_path.unlink(missing_ok=True)
 
           def fmt_ts(sec: float) -> str:
               h = int(sec // 3600)

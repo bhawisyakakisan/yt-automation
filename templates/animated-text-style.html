@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="hi" data-width="1920" data-height="1080" data-fps="24" data-duration="51.5">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>तरबूज़ की आधुनिक खेती — किसान बदलेगा</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root {
+    --bg: #080a0d;
+    --white: #f7f5ef;
+    --muted: #c5c5c5;
+    --accent: #e8bd45;
+
+    --safe-x: 10%;
+    --safe-y: 12%;
+    --image-radius: 12px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Anek Devanagari', sans-serif;
+}
+
+#canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+/* BACKGROUND */
+
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at center,
+            #172b39,
+            #080a0d 75%
+        );
+}
+
+.background img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(1.06);
+    will-change: opacity, transform;
+}
+
+.background-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(0,0,0,.62),
+            rgba(0,0,0,.34),
+            rgba(0,0,0,.62)
+        ),
+        linear-gradient(
+            0deg,
+            rgba(0,0,0,.58),
+            rgba(0,0,0,.15),
+            rgba(0,0,0,.42)
+        );
+}
+
+/* AMBIENT DETAILS */
+
+.ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: .25;
+    background-image:
+        radial-gradient(1px 1px at 10% 20%, white 100%, transparent),
+        radial-gradient(2px 2px at 75% 30%, white 100%, transparent),
+        radial-gradient(1px 1px at 40% 70%, white 100%, transparent),
+        radial-gradient(1px 1px at 85% 80%, white 100%, transparent);
+}
+
+.side-line {
+    position: absolute;
+    z-index: 2;
+    top: 15%;
+    bottom: 15%;
+    width: 1px;
+    background:
+        linear-gradient(
+            transparent,
+            rgba(255,255,255,.13),
+            transparent
+        );
+}
+
+.side-line.left { left: 4%; }
+.side-line.right { right: 4%; }
+
+/* IMAGE SYSTEM — STRICT NO-OVERLAP GEOMETRY */
+
+.image-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.image-card {
+    position: absolute;
+    overflow: hidden;
+    opacity: 0;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: var(--image-radius);
+    background: #101820;
+    box-shadow: 0 25px 80px rgba(0,0,0,.48);
+    will-change: transform, opacity;
+}
+
+.image-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--image-radius);
+    will-change: transform;
+}
+
+/* Right image: occupies 56% -> 90% horizontally */
+.image-card.right {
+    width: 34%;
+    height: 60%;
+    right: var(--safe-x);
+    top: 20%;
+}
+
+/* Left image: occupies 10% -> 44% horizontally */
+.image-card.left {
+    width: 34%;
+    height: 60%;
+    left: var(--safe-x);
+    top: 20%;
+}
+
+/* Center image: occupies 10% -> 54% vertically (top half) */
+.image-card.center {
+    width: 52%;
+    height: 44%;
+    left: 24%;
+    top: 10%;
+}
+
+/* TEXT STAGE — STRICT SAFE ZONES */
+
+.text-stage {
+    position: absolute;
+    z-index: 5;
+    top: var(--safe-y);
+    bottom: var(--safe-y);
+    left: var(--safe-x);
+    right: var(--safe-x);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.text-content {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/* Left text: stops cleanly before right image */
+.text-content.left {
+    width: 54%;
+    margin-right: auto;
+    padding-right: 40px;
+    text-align: left;
+}
+
+/* Right text: starts cleanly after left image */
+.text-content.right {
+    width: 54%;
+    margin-left: auto;
+    padding-left: 40px;
+    text-align: right;
+}
+
+/* Center text: strictly locked below 54% (under center image) */
+.text-content.center {
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: 59%;
+    bottom: 6%;
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 24px;
+}
+
+/* HEADLINE */
+
+.headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 62px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    color: var(--white);
+    will-change: opacity, transform;
+}
+
+/* HINDI TYPOGRAPHY */
+
+.headline.hindi {
+    font-family: 'Anek Devanagari', sans-serif;
+    font-size: 86px;
+    font-weight: 800;
+    line-height: 1.38;
+    padding-top: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.text-content.center .headline.hindi {
+    font-size: 62px !important;
+    line-height: 1.35 !important;
+    padding-top: 14px;
+}
+
+/* ENGLISH TYPOGRAPHY */
+
+.headline.english {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 62px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -1px;
+    text-transform: uppercase;
+}
+
+/* WORD ANIMATION — Main Large, Minor Small */
+
+.word {
+    display: inline-block;
+    margin-right: .14em;
+    opacity: 0;
+    transform: translateY(24px);
+    vertical-align: baseline;
+    will-change: opacity, transform;
+}
+
+.word.normal {
+    color: var(--white);
+    font-size: 0.95em;
+    font-weight: 800;
+}
+
+.word.power {
+    color: var(--accent);
+    font-size: 1.28em;
+    font-weight: 900;
+}
+
+.word.highlight {
+    color: var(--accent);
+    background: transparent;
+    padding: 0;
+    font-size: 1.28em;
+    font-weight: 900;
+}
+
+.word.minor {
+    color: #9ca3af;
+    font-size: 0.56em;
+    font-weight: 500;
+}
+
+/* SUBTITLE */
+
+.subtitle {
+    font-family: 'Anek Devanagari', sans-serif;
+    margin-top: 26px;
+    max-width: 750px;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: #d1d5db;
+    text-shadow: 0 2px 10px rgba(0,0,0,.85);
+    opacity: 0;
+    will-change: opacity, transform;
+}
+
+.text-content.right .subtitle {
+    margin-left: auto;
+}
+
+.text-content.center .subtitle {
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 16px;
+    font-size: 28px;
+}
+
+/* BRAND */
+
+.topbar {
+    position: absolute;
+    z-index: 8;
+    left: 3.5%;
+    right: 3.5%;
+    top: 3.5%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #a7a9ac;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: 'Anek Devanagari', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--white);
+}
+
+.brand-logo {
+    height: 62px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    filter: brightness(1.15) contrast(1.12) drop-shadow(0 2px 10px rgba(0,0,0,0.65));
+}
+
+.brand-mark {
+    width: 22px;
+    height: 4px;
+    background: var(--accent);
+}
+
+/* TRANSITION */
+
+.transition-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    background: #080a0d;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+}
+
+</style>
+</head>
+
+<body>
+
+<audio src="audio.mp3" data-start="0" data-volume="1.0"></audio>
+
+<div id="canvas" data-composition-id="main" data-duration="51.5" data-width="1920" data-height="1080" data-fps="24">
+
+    <div class="background">
+        <img id="background-image" src="" alt="">
+        <div class="background-overlay"></div>
+    </div>
+
+    <div class="ambient"></div>
+
+    <div class="side-line left"></div>
+    <div class="side-line right"></div>
+
+    <div class="image-layer">
+        <div class="image-card" id="image-card">
+            <img id="scene-image" src="" alt="">
+        </div>
+    </div>
+
+    <div class="topbar" data-check="carry-ok">
+
+        <div class="brand" id="brand-container">
+
+            <img
+                class="brand-logo"
+                id="brand-logo"
+                src="../context/images/brand_logo.png"
+                alt="Brand"
+                onerror="
+                    this.style.display='none';
+                    document.getElementById('brand-fallback').style.display='flex';
+                "
+            >
+
+            <span
+                id="brand-fallback"
+                style="display:none;align-items:center;gap:12px;"
+            >
+                <span class="brand-mark"></span>
+                <span id="brand-text">किसान बदलेगा</span>
+            </span>
+
+        </div>
+
+    </div>
+
+    <main class="text-stage">
+
+        <div class="text-content center" id="text-content">
+            <h1 class="headline" id="headline"></h1>
+            <p class="subtitle" id="subtitle"></p>
+        </div>
+
+    </main>
+
+    <div class="transition-overlay" id="transition-overlay"></div>
+
+</div>
+
+<script type="application/json" id="scenes-data">
+
+{
+    "scenes": [
+
+        {
+            "start": 0.00,
+            "end": 2.60,
+            "brand": "किसान बदलेगा",
+            "title": "किसान भाइयों नमस्कार",
+            "subtitle": "Explore The Agriculture",
+            "backgroundImage": "images/kisan_01.jpg",
+            "image": "images/kisan_01.jpg",
+            "imagePosition": "right",
+            "textPosition": "left",
+            "imageAnimation": "slide-right",
+            "transition": "push-down",
+            "words": [
+                {"text":"किसान","start":0.24,"end":0.64,"type":"normal"},
+                {"text":"भाइयों","start":0.64,"end":1.08,"type":"normal"},
+                {"text":"नमस्कार","start":1.08,"end":2.60,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 2.60,
+            "end": 7.44,
+            "brand": "किसान बदलेगा",
+            "title": "आज हम बात करेंगे तरबूज़ की आधुनिक खेती के बारे में",
+            "subtitle": "सही जानकारी से बेहतर उत्पादन",
+            "backgroundImage": "images/kisan_02.jpg",
+            "image": "images/kisan_02.jpg",
+            "imagePosition": "left",
+            "textPosition": "right",
+            "imageAnimation": "slide-left",
+            "transition": "push-up",
+            "words": [
+                {"text":"आज","start":0.00,"end":0.32,"type":"minor"},
+                {"text":"हम","start":0.32,"end":0.60,"type":"minor"},
+                {"text":"बात","start":0.60,"end":0.88,"type":"minor"},
+                {"text":"करेंगे","start":0.88,"end":1.40,"type":"minor"},
+                {"text":"तरबूज़","start":1.40,"end":2.00,"type":"power"},
+                {"text":"की","start":2.00,"end":2.16,"type":"minor"},
+                {"text":"आधुनिक","start":2.16,"end":2.68,"type":"power"},
+                {"text":"खेती","start":2.68,"end":3.08,"type":"power"},
+                {"text":"के","start":3.08,"end":3.24,"type":"minor"},
+                {"text":"बारे","start":3.24,"end":3.56,"type":"minor"},
+                {"text":"में","start":3.56,"end":4.84,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 7.44,
+            "end": 11.40,
+            "brand": "किसान बदलेगा",
+            "title": "गर्मियों के मौसम में तरबूज़ की मांग बहुत ज़्यादा होती है",
+            "subtitle": "गर्मी में भारी डिमांड",
+            "backgroundImage": "images/kisan_03.jpg",
+            "image": "images/kisan_03.jpg",
+            "imagePosition": "center",
+            "textPosition": "center",
+            "imageAnimation": "zoom-out",
+            "transition": "push-right",
+            "words": [
+                {"text":"गर्मियों","start":0.00,"end":0.52,"type":"power"},
+                {"text":"के","start":0.52,"end":0.68,"type":"minor"},
+                {"text":"मौसम","start":0.68,"end":1.08,"type":"normal"},
+                {"text":"में","start":1.08,"end":1.24,"type":"minor"},
+                {"text":"तरबूज़","start":1.24,"end":1.80,"type":"power"},
+                {"text":"की","start":1.80,"end":1.96,"type":"minor"},
+                {"text":"मांग","start":1.96,"end":2.32,"type":"power"},
+                {"text":"बहुत","start":2.32,"end":2.68,"type":"normal"},
+                {"text":"ज़्यादा","start":2.68,"end":3.12,"type":"power"},
+                {"text":"होती","start":3.12,"end":3.44,"type":"minor"},
+                {"text":"है","start":3.44,"end":3.96,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 11.40,
+            "end": 13.52,
+            "brand": "किसान बदलेगा",
+            "title": "और सही तकनीक से खेती करके",
+            "subtitle": "स्मार्ट फार्मिंग अप्रोच",
+            "backgroundImage": "images/kisan_04.jpg",
+            "image": "images/kisan_04.jpg",
+            "imagePosition": "right",
+            "textPosition": "left",
+            "imageAnimation": "slide-up",
+            "transition": "push-up",
+            "words": [
+                {"text":"और","start":0.00,"end":0.28,"type":"minor"},
+                {"text":"सही","start":0.28,"end":0.60,"type":"normal"},
+                {"text":"तकनीक","start":0.60,"end":1.12,"type":"power"},
+                {"text":"से","start":1.12,"end":1.28,"type":"minor"},
+                {"text":"खेती","start":1.28,"end":1.68,"type":"normal"},
+                {"text":"करके","start":1.68,"end":2.12,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 13.52,
+            "end": 17.80,
+            "brand": "किसान बदलेगा",
+            "title": "आप कम समय में लाखों रुपये कमा सकते हैं",
+            "subtitle": "कम लागत, ज़्यादा आमदनी",
+            "backgroundImage": "images/kisan_05.jpg",
+            "image": "images/kisan_05.jpg",
+            "imagePosition": "left",
+            "textPosition": "right",
+            "imageAnimation": "zoom",
+            "transition": "zoom-out",
+            "words": [
+                {"text":"आप","start":0.00,"end":0.28,"type":"minor"},
+                {"text":"कम","start":0.28,"end":0.56,"type":"normal"},
+                {"text":"समय","start":0.56,"end":0.88,"type":"normal"},
+                {"text":"में","start":0.88,"end":1.08,"type":"minor"},
+                {"text":"लाखों","start":1.08,"end":1.48,"type":"power"},
+                {"text":"रुपये","start":1.48,"end":1.84,"type":"power"},
+                {"text":"कमा","start":1.84,"end":2.16,"type":"normal"},
+                {"text":"सकते","start":2.16,"end":2.52,"type":"minor"},
+                {"text":"हैं","start":2.52,"end":4.28,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 17.80,
+            "end": 20.60,
+            "brand": "किसान बदलेगा",
+            "title": "सबसे पहले खेत की गहरी जुताई करें",
+            "subtitle": "मज़बूत जड़ों के लिए पहला कदम",
+            "backgroundImage": "images/kisan_06.jpg",
+            "image": "images/kisan_06.jpg",
+            "imagePosition": "center",
+            "textPosition": "center",
+            "imageAnimation": "zoom",
+            "transition": "push-up",
+            "words": [
+                {"text":"सबसे","start":0.00,"end":0.44,"type":"minor"},
+                {"text":"पहले","start":0.44,"end":0.84,"type":"minor"},
+                {"text":"खेत","start":0.84,"end":1.24,"type":"normal"},
+                {"text":"की","start":1.24,"end":1.40,"type":"minor"},
+                {"text":"गहरी","start":1.40,"end":1.80,"type":"power"},
+                {"text":"जुताई","start":1.80,"end":2.32,"type":"power"},
+                {"text":"करें","start":2.32,"end":2.80,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 20.60,
+            "end": 23.44,
+            "brand": "किसान बदलेगा",
+            "title": "और मिट्टी को भुरभुरा बनाएं",
+            "subtitle": "समतल और हवादार मिट्टी",
+            "backgroundImage": "images/kisan_07.jpg",
+            "image": "images/kisan_07.jpg",
+            "imagePosition": "right",
+            "textPosition": "left",
+            "imageAnimation": "slide-right",
+            "transition": "push-left",
+            "words": [
+                {"text":"और","start":0.00,"end":0.24,"type":"minor"},
+                {"text":"मिट्टी","start":0.24,"end":0.68,"type":"normal"},
+                {"text":"को","start":0.68,"end":0.84,"type":"minor"},
+                {"text":"भुरभुरा","start":0.84,"end":1.44,"type":"power"},
+                {"text":"बनाएं","start":1.44,"end":2.84,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 23.44,
+            "end": 28.96,
+            "brand": "किसान बदलेगा",
+            "title": "बलुई दोमट मिट्टी तरबूज़ के लिए सबसे अच्छी मानी जाती है",
+            "subtitle": "उत्तम जल निकास वाली मिट्टी",
+            "backgroundImage": "images/kisan_08.jpg",
+            "image": "images/kisan_08.jpg",
+            "imagePosition": "left",
+            "textPosition": "right",
+            "imageAnimation": "slide-left",
+            "transition": "zoom-out",
+            "words": [
+                {"text":"बलुई","start":0.00,"end":0.44,"type":"power"},
+                {"text":"दोमट","start":0.44,"end":0.92,"type":"power"},
+                {"text":"मिट्टी","start":0.92,"end":1.28,"type":"normal"},
+                {"text":"तरबूज़","start":1.28,"end":1.88,"type":"power"},
+                {"text":"के","start":1.88,"end":1.96,"type":"minor"},
+                {"text":"लिए","start":1.96,"end":2.36,"type":"minor"},
+                {"text":"सबसे","start":2.36,"end":2.76,"type":"normal"},
+                {"text":"अच्छी","start":2.76,"end":3.20,"type":"power"},
+                {"text":"मानी","start":3.20,"end":3.56,"type":"minor"},
+                {"text":"जाती","start":3.56,"end":3.92,"type":"minor"},
+                {"text":"है","start":3.92,"end":5.52,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 28.96,
+            "end": 31.88,
+            "brand": "किसान बदलेगा",
+            "title": "उन्नत किस्मों में शुगर बेबी अरका ज्योति",
+            "subtitle": "बेहतर स्वाद और ज़्यादा पैदावार",
+            "backgroundImage": "images/kisan_09.jpg",
+            "image": "images/kisan_09.jpg",
+            "imagePosition": "center",
+            "textPosition": "center",
+            "imageAnimation": "zoom-out",
+            "transition": "push-up",
+            "words": [
+                {"text":"उन्नत","start":0.00,"end":0.44,"type":"normal"},
+                {"text":"किस्मों","start":0.44,"end":0.84,"type":"normal"},
+                {"text":"में","start":0.84,"end":1.00,"type":"minor"},
+                {"text":"शुगर","start":1.00,"end":1.36,"type":"power"},
+                {"text":"बेबी","start":1.36,"end":1.96,"type":"power"},
+                {"text":"अरका","start":1.96,"end":2.40,"type":"power"},
+                {"text":"ज्योति","start":2.40,"end":2.92,"type":"power"}
+            ]
+        },
+
+        {
+            "start": 31.88,
+            "end": 34.32,
+            "brand": "किसान बदलेगा",
+            "title": "और मलचिंग तकनीक का इस्तेमाल करने से",
+            "subtitle": "नमी बनाए रखने और खरपतवार रोकने के लिए",
+            "backgroundImage": "images/kisan_10.jpg",
+            "image": "images/kisan_10.jpg",
+            "imagePosition": "right",
+            "textPosition": "left",
+            "imageAnimation": "slide-right",
+            "transition": "push-left",
+            "words": [
+                {"text":"और","start":0.00,"end":0.20,"type":"minor"},
+                {"text":"मलचिंग","start":0.20,"end":0.72,"type":"power"},
+                {"text":"तकनीक","start":0.72,"end":1.20,"type":"normal"},
+                {"text":"का","start":1.20,"end":1.36,"type":"minor"},
+                {"text":"इस्तेमाल","start":1.36,"end":1.96,"type":"normal"},
+                {"text":"करने","start":1.96,"end":2.28,"type":"minor"},
+                {"text":"से","start":2.28,"end":2.44,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 34.32,
+            "end": 37.56,
+            "brand": "किसान बदलेगा",
+            "title": "पैदावार दोगुनी हो जाती है",
+            "subtitle": "बेहतर क्वालिटी और उच्च उपज",
+            "backgroundImage": "images/kisan_11.jpg",
+            "image": "images/kisan_11.jpg",
+            "imagePosition": "left",
+            "textPosition": "right",
+            "imageAnimation": "slide-left",
+            "transition": "push-up",
+            "words": [
+                {"text":"पैदावार","start":0.00,"end":0.68,"type":"power"},
+                {"text":"दोगुनी","start":0.68,"end":1.16,"type":"power"},
+                {"text":"हो","start":1.16,"end":1.28,"type":"minor"},
+                {"text":"जाती","start":1.28,"end":1.68,"type":"minor"},
+                {"text":"है","start":1.68,"end":3.24,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 37.56,
+            "end": 40.36,
+            "brand": "किसान बदलेगा",
+            "title": "द्रप सिंचाई से पानी की बचत होती है",
+            "subtitle": "सटीक और कुशल जल प्रबंधन",
+            "backgroundImage": "images/kisan_12.jpg",
+            "image": "images/kisan_12.jpg",
+            "imagePosition": "center",
+            "textPosition": "center",
+            "imageAnimation": "zoom",
+            "transition": "zoom-out",
+            "words": [
+                {"text":"द्रप","start":0.00,"end":0.36,"type":"power"},
+                {"text":"सिंचाई","start":0.36,"end":0.92,"type":"power"},
+                {"text":"से","start":0.92,"end":1.08,"type":"minor"},
+                {"text":"पानी","start":1.08,"end":1.48,"type":"normal"},
+                {"text":"की","start":1.48,"end":1.64,"type":"minor"},
+                {"text":"बचत","start":1.64,"end":2.04,"type":"power"},
+                {"text":"होती","start":2.04,"end":2.32,"type":"minor"},
+                {"text":"है","start":2.32,"end":2.80,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 40.36,
+            "end": 44.88,
+            "brand": "किसान बदलेगा",
+            "title": "और फल का आकार भी बड़ा और मीठा होता है",
+            "subtitle": "बाज़ार में बेहतर दाम",
+            "backgroundImage": "images/kisan_13.jpg",
+            "image": "images/kisan_13.jpg",
+            "imagePosition": "right",
+            "textPosition": "left",
+            "imageAnimation": "slide-up",
+            "transition": "push-right",
+            "words": [
+                {"text":"और","start":0.00,"end":0.24,"type":"minor"},
+                {"text":"फल","start":0.24,"end":0.56,"type":"normal"},
+                {"text":"का","start":0.56,"end":0.72,"type":"minor"},
+                {"text":"आकार","start":0.72,"end":1.24,"type":"normal"},
+                {"text":"भी","start":1.24,"end":1.44,"type":"minor"},
+                {"text":"बड़ा","start":1.44,"end":1.84,"type":"power"},
+                {"text":"और","start":1.84,"end":2.08,"type":"minor"},
+                {"text":"मीठा","start":2.08,"end":2.52,"type":"power"},
+                {"text":"होता","start":2.52,"end":2.84,"type":"minor"},
+                {"text":"है","start":2.84,"end":4.52,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 44.88,
+            "end": 48.08,
+            "brand": "किसान बदलेगा",
+            "title": "सही समय पर खाद और कीट प्रबंधन करने से",
+            "subtitle": "रोगों से बचाव और पोषण",
+            "backgroundImage": "images/kisan_14.jpg",
+            "image": "images/kisan_14.jpg",
+            "imagePosition": "left",
+            "textPosition": "right",
+            "imageAnimation": "slide-left",
+            "transition": "push-up",
+            "words": [
+                {"text":"सही","start":0.00,"end":0.32,"type":"minor"},
+                {"text":"समय","start":0.32,"end":0.68,"type":"minor"},
+                {"text":"पर","start":0.68,"end":0.92,"type":"minor"},
+                {"text":"खाद","start":0.92,"end":1.32,"type":"power"},
+                {"text":"और","start":1.32,"end":1.60,"type":"minor"},
+                {"text":"कीट","start":1.60,"end":1.92,"type":"power"},
+                {"text":"प्रबंधन","start":1.92,"end":2.56,"type":"power"},
+                {"text":"करने","start":2.56,"end":2.96,"type":"minor"},
+                {"text":"से","start":2.96,"end":3.20,"type":"minor"}
+            ]
+        },
+
+        {
+            "start": 48.08,
+            "end": 51.50,
+            "brand": "किसान बदलेगा",
+            "title": "साठ से सत्तर दिनों में फसल तैयार हो जाती है",
+            "subtitle": "Explore The Agriculture",
+            "backgroundImage": "images/kisan_15.jpg",
+            "image": "images/kisan_15.jpg",
+            "imagePosition": "center",
+            "textPosition": "center",
+            "imageAnimation": "zoom-out",
+            "transition": "fade",
+            "words": [
+                {"text":"साठ","start":0.00,"end":0.44,"type":"power"},
+                {"text":"से","start":0.44,"end":0.64,"type":"minor"},
+                {"text":"सत्तर","start":0.64,"end":1.08,"type":"power"},
+                {"text":"दिनों","start":1.08,"end":1.40,"type":"normal"},
+                {"text":"में","start":1.40,"end":1.56,"type":"minor"},
+                {"text":"फसल","start":1.56,"end":1.92,"type":"normal"},
+                {"text":"तैयार","start":1.92,"end":2.40,"type":"power"},
+                {"text":"हो","start":2.40,"end":2.52,"type":"minor"},
+                {"text":"जाती","start":2.52,"end":2.92,"type":"minor"},
+                {"text":"है","start":2.92,"end":2.96,"type":"minor"}
+            ]
+        }
+
+    ]
+}
+
+</script>
+
+<script>
+
+const sceneData = JSON.parse(
+    document.getElementById("scenes-data").textContent
+);
+
+const scenes = sceneData.scenes || [];
+
+const backgroundImage = document.getElementById("background-image");
+const imageCard = document.getElementById("image-card");
+const sceneImage = document.getElementById("scene-image");
+const textContent = document.getElementById("text-content");
+const headline = document.getElementById("headline");
+const subtitle = document.getElementById("subtitle");
+const transitionOverlay = document.getElementById("transition-overlay");
+
+const totalDuration =
+    Number(document.documentElement.dataset.duration) ||
+    scenes[scenes.length - 1]?.end ||
+    51.5;
+
+const clamp = (v, min = 0, max = 1) =>
+    Math.max(min, Math.min(max, v));
+
+const ease = v => {
+    v = clamp(v);
+    return v * v * (3 - 2 * v);
+};
+
+const smooth = (t, start, duration = 0.5) =>
+    ease((t - start) / duration);
+
+let currentSceneIndex = -1;
+
+function getSceneIndex(t) {
+    return scenes.findIndex(
+        scene => t >= scene.start && t < scene.end
+    );
+}
+
+/* LANGUAGE DETECTION */
+
+function updateTypography(scene) {
+    const text = scene.title || "";
+    const isHindi = /[\u0900-\u097F]/.test(text);
+
+    headline.classList.toggle("hindi", isHindi);
+    headline.classList.toggle("english", !isHindi);
+
+    if (isHindi) {
+        headline.style.fontFamily = "'Anek Devanagari', sans-serif";
+        headline.style.fontSize = scene.textPosition === "center" ? "62px" : "86px";
+        headline.style.lineHeight = scene.textPosition === "center" ? "1.22" : "1.28";
+        headline.style.letterSpacing = "0";
+    } else {
+        headline.style.fontFamily = "'Montserrat', sans-serif";
+        headline.style.fontSize = "84px";
+        headline.style.lineHeight = "1.12";
+        headline.style.letterSpacing = "-2px";
+    }
+}
+
+/* WORD GENERATION */
+
+function createWords(scene) {
+    headline.innerHTML = "";
+
+    const words = scene.words?.length
+        ? scene.words
+        : scene.title.split(" ").map((word, i) => ({
+            text: word,
+            start: i * 0.35,
+            end: i * 0.35 + 0.6,
+            type: "normal"
+        }));
+
+    words.forEach((word, index) => {
+        const span = document.createElement("span");
+        span.className = "word " + (word.type || "normal");
+        span.textContent = word.text;
+        span.dataset.start = word.start ?? index * 0.3;
+        span.dataset.end = word.end ?? index * 0.3 + 0.6;
+        headline.appendChild(span);
+
+        if (index !== words.length - 1) {
+            headline.appendChild(document.createTextNode(" "));
+        }
+    });
+}
+
+/* BACKGROUND */
+
+function updateBackgroundImage(url) {
+    if (!url) {
+        backgroundImage.style.opacity = "0";
+        return;
+    }
+    backgroundImage.src = url;
+    backgroundImage.style.opacity = "0.35";
+}
+
+/* SCENE PREPARATION */
+
+function prepareScene(index) {
+    if (index < 0 || index >= scenes.length) return;
+
+    const scene = scenes[index];
+    currentSceneIndex = index;
+
+    createWords(scene);
+    updateTypography(scene);
+
+    textContent.className =
+        "text-content " + (scene.textPosition || "center");
+
+    if (subtitle) {
+        subtitle.textContent = scene.subtitle || "";
+    }
+
+    updateBackgroundImage(scene.backgroundImage);
+
+    imageCard.className =
+        "image-card " + (scene.imagePosition || "right");
+
+    if (scene.image) {
+        imageCard.style.display = "block";
+        sceneImage.src = scene.image;
+        sceneImage.style.transform = "scale(1.08)";
+    } else {
+        imageCard.style.display = "none";
+    }
+
+    const brandTextEl = document.getElementById("brand-text");
+    if (brandTextEl) {
+        brandTextEl.textContent = scene.brand || "किसान बदलेगा";
+    }
+}
+
+/* IMAGE ANIMATION — Clamped slide offsets to avoid crossing text zone */
+
+function animateImage(scene, localTime) {
+    const animation = scene.imageAnimation || "fade";
+    const enter = smooth(localTime, 0.1, 0.8);
+    const duration = Math.max(0.1, scene.end - scene.start);
+    const exit = clamp((duration - localTime) / 0.25, 0, 1);
+
+    let x = 0;
+    let y = 0;
+    let scale = 1.08;
+
+    if (animation === "slide-right") {
+        x = (1 - enter) * 90;
+    } else if (animation === "slide-left") {
+        x = -(1 - enter) * 90;
+    } else if (animation === "slide-up") {
+        y = (1 - enter) * 80;
+    } else if (animation === "slide-down") {
+        y = -(1 - enter) * 80;
+    } else if (animation === "zoom") {
+        scale = 1.20 - enter * 0.20;
+    } else if (animation === "zoom-out") {
+        scale = 1.20 - enter * 0.14;
+    } else if (animation === "fade") {
+        scale = 1.05;
+    }
+
+    const drift = clamp(localTime / duration);
+
+    imageCard.style.opacity = String(Math.min(enter, exit));
+    imageCard.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    sceneImage.style.transform = `scale(${scale + drift * 0.035})`;
+}
+
+/* BACKGROUND ANIMATION */
+
+function animateBackground(scene, localTime) {
+    const duration = Math.max(0.1, scene.end - scene.start);
+    const progress = clamp(localTime / duration);
+    backgroundImage.style.transform = `scale(${1.06 + progress * 0.045})`;
+}
+
+/* TEXT ANIMATION */
+
+function animateText(scene, localTime) {
+    const duration = Math.max(0.1, scene.end - scene.start);
+    const exit = clamp((duration - localTime) / 0.22, 0, 1);
+    const enter = smooth(localTime, 0, 0.30);
+    const exitP = 1 - clamp((duration - localTime) / 0.22, 0, 1);
+    const tr = scene.transition || "fade";
+
+    let tx = 0;
+    let ty = 0;
+    let ts = 1;
+
+    if (tr === "push-up") {
+        ty = (1 - enter) * 60 - exitP * 60;
+    } else if (tr === "push-down") {
+        ty = -(1 - enter) * 60 + exitP * 60;
+    } else if (tr === "push-right") {
+        tx = -(1 - enter) * 80 + exitP * 80;
+    } else if (tr === "push-left") {
+        tx = (1 - enter) * 80 - exitP * 80;
+    } else if (tr === "zoom-out") {
+        ts = 1.08 - enter * 0.08 - exitP * 0.08;
+    }
+
+    textContent.style.transform = `translate(${tx}px, ${ty}px) scale(${ts})`;
+
+    if (subtitle) {
+        const subtitleProgress = smooth(localTime, 0.35, 0.35);
+        subtitle.style.opacity = scene.subtitle
+            ? String(Math.min(subtitleProgress, exit))
+            : "0";
+        subtitle.style.transform = `translateY(${(1 - subtitleProgress) * 12}px)`;
+    }
+
+    headline.style.opacity = "1";
+
+    headline.querySelectorAll(".word").forEach(word => {
+        const start = Number(word.dataset.start);
+        const end = Number(word.dataset.end);
+        const visible = localTime >= start ? clamp((localTime - start) / 0.14) : 0;
+        const progress = smooth(localTime, start, 0.24);
+        const activeScale = localTime >= start && localTime <= end ? 1.06 : 1;
+
+        word.style.opacity = String(visible);
+        word.style.transform = `translateY(${(1 - progress) * 24}px) scale(${activeScale})`;
+
+        if (localTime > end) {
+            word.style.opacity = "1";
+            word.style.transform = "translateY(0) scale(1)";
+        }
+    });
+}
+
+/* TRANSITIONS */
+
+function animateTransition(scene, localTime) {
+    const duration = scene.end - scene.start;
+    const exitStart = Math.max(0, duration - 0.30);
+    const entering = smooth(localTime, 0, 0.25);
+    const exiting = smooth(localTime, exitStart, 0.30);
+
+    if (scene.transition === "fade") {
+        transitionOverlay.style.opacity = String(
+            Math.max(0, exiting * 0.45 - (1 - entering) * 0.45)
+        );
+    } else if (scene.transition === "zoom-out") {
+        transitionOverlay.style.opacity = String(
+            Math.max(0, exiting * 0.25 - (1 - entering) * 0.25)
+        );
+    } else {
+        transitionOverlay.style.opacity = "0";
+    }
+}
+
+/* FRAME RENDERER */
+
+function renderFrame(t) {
+    t = Math.max(0, Number(t) || 0);
+    const index = getSceneIndex(t);
+
+    if (index === -1) {
+        imageCard.style.opacity = "0";
+        backgroundImage.style.opacity = "0";
+        headline.style.opacity = "0";
+        if (subtitle) subtitle.style.opacity = "0";
+        transitionOverlay.style.opacity = "0";
+        return;
+    }
+
+    if (index !== currentSceneIndex) {
+        prepareScene(index);
+    }
+
+    const scene = scenes[index];
+    const localTime = t - scene.start;
+
+    animateImage(scene, localTime);
+    animateBackground(scene, localTime);
+    animateText(scene, localTime);
+    animateTransition(scene, localTime);
+}
+
+/* RENDER ENGINE SUPPORT */
+
+window.__hf = {
+    seek(t) {
+        renderFrame(t);
+    }
+};
+
+if (typeof gm !== "undefined" && gm.onFrame) {
+    gm.onFrame((t) => {
+        renderFrame(t);
+    });
+} else if (!window.__HF_RENDERING__) {
+    const previewStart = performance.now();
+    (function preview() {
+        const elapsed = (performance.now() - previewStart) / 1000;
+        renderFrame(elapsed % totalDuration);
+        requestAnimationFrame(preview);
+    })();
+}
+
+</script>
+
+</body>
+</html>
