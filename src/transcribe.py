@@ -22,17 +22,24 @@ DEFAULT_MODEL_NAME = "ai4bharat/indicconformer_stt_hi_hybrid_rnnt_large"
 _FRAME_DURATION_SEC = 0.04
 
 
-def _to_16k_mono_wav(audio_path: str) -> tuple[str, bool]:
-    """Convert any audio file to 16kHz mono WAV using ffmpeg; returns (wav_path, is_temp)."""
-    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-    tmp.close()
+_CHUNK_SECONDS = 30
+
+
+def _to_16k_mono_chunks(audio_path: str, chunk_dir: str) -> list[str]:
+    """Convert audio to 16kHz mono 30s WAV chunks using ffmpeg."""
+    pattern = os.path.join(chunk_dir, "chunk_%04d.wav")
     subprocess.run(
-        ["ffmpeg", "-y", "-i", audio_path, "-ar", "16000", "-ac", "1", tmp.name],
+        [
+            "ffmpeg", "-y", "-i", audio_path,
+            "-ar", "16000", "-ac", "1",
+            "-f", "segment", "-segment_time", str(_CHUNK_SECONDS),
+            pattern,
+        ],
         check=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    return tmp.name, True
+    return sorted(str(p) for p in Path(chunk_dir).glob("chunk_*.wav"))
 
 
 def transcribe_audio(
@@ -42,8 +49,8 @@ def transcribe_audio(
     model_name: str = DEFAULT_MODEL_NAME,
 ) -> dict:
     """Transcribe an audio file using AI4Bharat IndicConformerASR."""
-    wav_path, is_temp = _to_16k_mono_wav(audio_path)
-    try:
+    with tempfile.TemporaryDirectory() as chunk_dir:
+        chunk_paths = _to_16k_mono_chunks(audio_path, chunk_dir)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         model = nemo_asr.models.ASRModel.from_pretrained(model_name).to(device)
         model.freeze()
@@ -61,24 +68,26 @@ def transcribe_audio(
                 lambda tokens, lang=language_id: model.tokenizer.ids_to_tokens(tokens, lang)
             )
 
-        hyps = model.transcribe([wav_path], language_id=language_id, return_hypotheses=True)
-        hyp = hyps[0][0] if isinstance(hyps[0], list) else hyps[0]
-
+        texts = []
         words = []
-        if with_timestamps and isinstance(getattr(hyp, "timestep", None), dict):
-            for w in hyp.timestep.get("word", []):
-                words.append(
-                    {
-                        "word": w["word"].strip(),
-                        "start": round(w["start_offset"] * _FRAME_DURATION_SEC, 2),
-                        "end": round(w["end_offset"] * _FRAME_DURATION_SEC, 2),
-                    }
-                )
+        for idx, chunk_path in enumerate(chunk_paths):
+            offset = idx * _CHUNK_SECONDS
+            hyps = model.transcribe([chunk_path], language_id=language_id, return_hypotheses=True)
+            hyp = hyps[0][0] if isinstance(hyps[0], list) else hyps[0]
+            if hyp.text:
+                texts.append(hyp.text.strip())
 
-        return {"text": hyp.text.strip(), "words": words}
-    finally:
-        if is_temp and os.path.exists(wav_path):
-            os.remove(wav_path)
+            if with_timestamps and isinstance(getattr(hyp, "timestep", None), dict):
+                for w in hyp.timestep.get("word", []):
+                    words.append(
+                        {
+                            "word": w["word"].strip(),
+                            "start": round(offset + w["start_offset"] * _FRAME_DURATION_SEC, 2),
+                            "end": round(offset + w["end_offset"] * _FRAME_DURATION_SEC, 2),
+                        }
+                    )
+
+        return {"text": " ".join(texts).strip(), "words": words}
 
 
 if __name__ == "__main__":
