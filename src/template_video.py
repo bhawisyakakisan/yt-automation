@@ -336,11 +336,10 @@ def _whisper_scenes_from_audio(
         return None
 
 
-def _refine_scenes_with_gemini(scenes: list[dict], topic: str) -> list[dict]:
-    """Use Grok (xAI) or Gemini to clean up transcribed scene titles/subtitles while preserving exact audio timestamps."""
+def _refine_scenes_with_gemini(scenes: list[dict], topic: str, storage_state: Path = Path("storage_state.json")) -> list[dict]:
+    """Use Grok (xAI) or Gemini Web to clean up transcribed scene titles/subtitles while preserving exact audio timestamps."""
     grok_key = (os.getenv("GROK_API_KEY") or os.getenv("XAI_API_KEY") or "").strip()
-    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if (not grok_key and not gemini_key) or not scenes:
+    if not scenes or (not grok_key and not storage_state.exists()):
         return scenes
 
     payload = [{"index": i, "start": s["start"], "end": s["end"], "text": s["subtitle"]} for i, s in enumerate(scenes)]
@@ -363,13 +362,8 @@ def _refine_scenes_with_gemini(scenes: list[dict], topic: str) -> list[dict]:
             )
             raw = res.json()["choices"][0]["message"]["content"] if res.status_code == 200 else ""
         else:
-            model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-            res = requests.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}",
-                json={"contents": [{"parts": [{"text": prompt}]}]},
-                timeout=25,
-            )
-            raw = res.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "") if res.status_code == 200 else ""
+            from src.gemini_web import ask_gemini_web
+            raw = ask_gemini_web(prompt, storage_state)
 
         match = re.search(r"\[[\s\S]*\]", raw)
         if match:

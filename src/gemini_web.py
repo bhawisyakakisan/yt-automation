@@ -337,6 +337,31 @@ def generate_gemini_web_images(
 
 
 
+def ask_gemini_web(prompt: str, storage_state: Path, wait_ms: int = 15000) -> str:
+    """Send a prompt to Gemini Web (gemini.google.com/app) via Playwright and return the response text."""
+    if not storage_state.exists():
+        return ""
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            context = browser.new_context(storage_state=str(storage_state))
+            page = context.new_page()
+            page.goto("https://gemini.google.com/app", wait_until="domcontentloaded", timeout=30000)
+            page.wait_for_timeout(3000)
+            box = page.locator("rich-textarea div[contenteditable='true'], div[contenteditable='true']").first
+            box.click()
+            box.fill(prompt)
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(wait_ms)
+            text = page.locator("model-response, message-content").last.inner_text()
+            browser.close()
+            return text or ""
+    except Exception as exc:
+        print(f"[GEMINI WEB] Prompt failed ({exc}).")
+        return ""
+
+
 def fetch_gemini_web_metadata(topic: str, storage_state: Path) -> dict | None:
     """Fetch YouTube title, description, and tags from Gemini Web using saved storage_state."""
     if not storage_state.exists():

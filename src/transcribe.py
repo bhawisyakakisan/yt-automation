@@ -14,8 +14,13 @@ if not hasattr(np, "sctypes"):
         "float": [np.float16, np.float32, np.float64],
     }
 
-import nemo.collections.asr as nemo_asr
 import torch
+
+# Newer PyTorch removed torch.jit.script, which NeMo 1.23.0rc0 still uses as a decorator.
+if not hasattr(torch.jit, "script"):
+    torch.jit.script = lambda fn=None, *args, **kwargs: fn if fn is not None else (lambda f: f)
+
+import nemo.collections.asr as nemo_asr
 from omegaconf import open_dict
 
 DEFAULT_MODEL_NAME = "ai4bharat/indicconformer_stt_hi_hybrid_rnnt_large"
