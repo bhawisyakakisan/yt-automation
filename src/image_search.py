@@ -39,9 +39,11 @@ def _is_clean_image_url(url: str) -> bool:
 def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     """Fetch candidate full-size image URLs from Google Images (excluding YouTube thumbnails & watermarked stock)."""
     clean_query = (
-        f"{query} Indian agriculture farming field photo -poster -infographic -thumbnail "
-        "-banner -text -typography -quote -logo -watermark -shutterstock -istock "
-        "-illustration -cartoon -vector -ai"
+        f"{query} agriculture India photo "
+        "-site:youtube.com -site:facebook.com -site:instagram.com -site:pinterest.com "
+        "-site:shutterstock.com -site:istockphoto.com -site:alamy.com "
+        "-site:dreamstime.com -site:gettyimages.com "
+        "-text -poster -thumbnail -infographic"
     )
     encoded = urllib.parse.quote_plus(clean_query)
     google_url = f"https://www.google.com/search?q={encoded}&udm=2&hl=en&safe=active"
@@ -80,20 +82,6 @@ def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
             browser.close()
     except Exception as exc:
         print(f"[IMAGE SEARCH] Google Playwright search error: {exc}")
-
-    # 2. Bing Images HTTP fallback (direct high-res murl) if Google returned too few
-    if len(urls) < limit:
-        try:
-            bing_url = f"https://www.bing.com/images/search?q={encoded}&qft=+filterui:imagesize-large&form=IRFLTR"
-            res = requests.get(bing_url, headers=HEADERS, timeout=20)
-            if res.status_code == 200:
-                for u in re.findall(r'murl&quot;:&quot;(https?://[^&]+)&quot;', res.text):
-                    if u not in urls and _is_clean_image_url(u):
-                        urls.append(u)
-                    if len(urls) >= limit:
-                        break
-        except Exception as exc:
-            print(f"[IMAGE SEARCH] Bing fallback error: {exc}")
 
     return urls
 

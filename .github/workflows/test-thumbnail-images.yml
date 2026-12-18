@@ -1,0 +1,44 @@
+name: Test Thumbnail Generation
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic text for thumbnail test"
+        required: false
+        default: "जनवरी में खरबूजे की अगेती खेती"
+
+jobs:
+  test-thumbnail:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate test thumbnail
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -m src.thumbnail \
+            --text "${{ inputs.topic }}" \
+            --output output/test_thumb.jpg
+
+      - name: Verify thumbnail exists
+        run: |
+          ls -lh output/test_thumb.jpg
+
+      - name: Upload test thumbnail artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-thumbnail
+          path: output/test_thumb.jpg
