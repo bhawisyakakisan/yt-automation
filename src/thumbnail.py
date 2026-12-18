@@ -633,7 +633,8 @@ def make_thumbnail(
     if not bg_ready:
         storage_state = Path("storage_state.json")
         if not storage_state.exists():
-            print("[THUMBNAIL] storage_state.json not found; falling back to Imagen 3 / Pollinations...")
+            print("[THUMBNAIL] storage_state.json not found; skipping thumbnail (Gemini Web only, no fallback).")
+            return None
         if storage_state.exists():
             try:
                 from src.gemini_web import generate_gemini_web_images
@@ -658,9 +659,11 @@ def make_thumbnail(
                             meta_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
                             print("[THUMBNAIL] Updated output/metadata.json with Gemini Web title, description & tags.")
             except Exception as exc:
-                print(f"[THUMBNAIL] Gemini Web generation failed ({exc}); falling back...")
+                print(f"[THUMBNAIL] Gemini Web generation failed ({exc}); skipping thumbnail (no fallback).")
+                return None
             if not bg_ready:
-                print("[THUMBNAIL] Gemini Web did not return an image; falling back...")
+                print("[THUMBNAIL] Gemini Web did not return an image; skipping thumbnail (no fallback).")
+                return None
 
     # C. Imagen 3 via GEMINI_API_KEY
     gemini_key = os.getenv("GEMINI_API_KEY", "")
