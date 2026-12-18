@@ -316,7 +316,7 @@ jobs:
           python -m src.template_video \
             --audio output/notebooklm/audio.mp3 \
             --metadata output/metadata.json \
-            --template context/video_templates/dual_layer_editorial.html \
+            --template templates/animated-text-style.html \
             --work-dir output/template_render \
             --output output/notebooklm/notebooklm_video.mp4
 
