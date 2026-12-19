@@ -425,6 +425,28 @@ def generate_imagen3_background(prompt: str, api_key: str, out_path: Path) -> bo
                 print(f"[IMAGEN 3] Successfully generated photorealistic AI background: {out_path}")
                 return True
         print(f"[IMAGEN 3] Status {res.status_code}: {res.text[:120]}")
+        # Fallback to Gemini native image generation model
+        for g_model in ("gemini-2.0-flash-exp-image-generation", "gemini-2.5-flash-image"):
+            g_url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={api_key}"
+            g_payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
+            }
+            g_res = requests.post(g_url, json=g_payload, timeout=60)
+            if g_res.status_code == 200:
+                parts = (
+                    g_res.json()
+                    .get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [])
+                )
+                for part in parts:
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        out_path.write_bytes(base64.b64decode(inline["data"]))
+                        print(f"[GEMINI IMAGE] Successfully generated AI background ({g_model}): {out_path}")
+                        return True
+            print(f"[GEMINI IMAGE] {g_model} Status {g_res.status_code}: {g_res.text[:120]}")
     except Exception as exc:
         print(f"[IMAGEN 3] Warning: Imagen 3 request failed: {exc}")
     return False
