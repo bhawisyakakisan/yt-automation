@@ -709,10 +709,11 @@ def make_thumbnail(
     if not bg_ready and hf_token:
         try:
             import requests
-            topic_hint = headline
+            topic_match = re.search(r"(?:Topic|VIDEO TOPIC)\s*:\s*(.+)", img_prompt, flags=re.I)
+            topic_hint = topic_match.group(1).strip()[:80] if topic_match else "modern Indian agriculture"
             try:
                 from src.image_search import _translate_topic_to_english
-                topic_hint = _translate_topic_to_english(headline)
+                topic_hint = _translate_topic_to_english(topic_hint)
             except Exception:
                 pass
             hf_prompt = (
