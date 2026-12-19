@@ -721,19 +721,23 @@ def make_thumbnail(
                 f"{topic_hint}, golden hour sunlight, dramatic cinematic lighting, vibrant colors, "
                 "8k DSLR photography, ultra detailed, no text, no watermark"
             )
-            print("[THUMBNAIL] Attempting Hugging Face FLUX.1-schnell generation...")
-            hf_res = requests.post(
-                "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
-                headers={"Authorization": f"Bearer {hf_token}"},
-                json={"inputs": hf_prompt},
-                timeout=90,
-            )
-            if hf_res.status_code == 200 and len(hf_res.content) > 10000:
-                bg_img_path.write_bytes(hf_res.content)
-                bg_ready = True
-                print(f"[HF FLUX] Successfully generated AI thumbnail: {bg_img_path} ({len(hf_res.content):,} bytes)")
-            else:
-                print(f"[HF FLUX] Status {hf_res.status_code}: {hf_res.text[:120]}")
+            print("[THUMBNAIL] Attempting Hugging Face image generation...")
+            for hf_model in (
+                "stabilityai/stable-diffusion-xl-base-1.0",
+                "black-forest-labs/FLUX.1-dev",
+            ):
+                hf_res = requests.post(
+                    f"https://router.huggingface.co/hf-inference/models/{hf_model}",
+                    headers={"Authorization": f"Bearer {hf_token}"},
+                    json={"inputs": hf_prompt},
+                    timeout=90,
+                )
+                if hf_res.status_code == 200 and len(hf_res.content) > 10000:
+                    bg_img_path.write_bytes(hf_res.content)
+                    bg_ready = True
+                    print(f"[HF] Successfully generated AI thumbnail ({hf_model}): {bg_img_path} ({len(hf_res.content):,} bytes)")
+                    break
+                print(f"[HF] {hf_model} Status {hf_res.status_code}: {hf_res.text[:120]}")
         except Exception as exc:
             print(f"[HF FLUX] Warning: Hugging Face request failed: {exc}")
 
