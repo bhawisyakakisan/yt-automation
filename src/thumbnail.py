@@ -709,10 +709,10 @@ def make_thumbnail(
     if not bg_ready and hf_token:
         try:
             import requests
-            topic_hint = topic
+            topic_hint = headline
             try:
                 from src.image_search import _translate_topic_to_english
-                topic_hint = _translate_topic_to_english(topic)
+                topic_hint = _translate_topic_to_english(headline)
             except Exception:
                 pass
             hf_prompt = (
