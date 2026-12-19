@@ -448,9 +448,9 @@ def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
 
     prompt = (
         f"Video topic: {topic}\n"
-        "Give 5 short English Google Image search queries (3-6 words each) to find "
-        "clean, real-world, text-free photographs for this video's scenes. "
-        "Do NOT include words like thumbnail, poster, text, infographic, or YouTube. "
+        "Give 5 very short English photo search queries (1-2 words each, e.g. 'muskmelon', 'melon farm', 'melon harvest') "
+        "to find clean, real-world, text-free photographs for this video's scenes. "
+        "Do NOT include words like thumbnail, poster, text, infographic, January, or YouTube. "
         "Return ONLY a JSON array of strings."
     )
     try:
