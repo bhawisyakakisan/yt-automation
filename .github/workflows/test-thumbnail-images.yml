@@ -50,6 +50,7 @@ jobs:
               print("Restored storage_state.json")
           EOF
           if [ ! -f storage_state.json ]; then
+            unset NOTEBOOKLM_AUTH_JSON
             notebooklm --storage storage_state.json login --master-token || true
           fi
           notebooklm --storage storage_state.json auth refresh || true
