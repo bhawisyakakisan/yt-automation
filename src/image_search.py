@@ -49,6 +49,34 @@ def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     google_url = f"https://www.google.com/search?q={encoded}&udm=2&hl=en&safe=active"
     urls: list[str] = []
 
+    # -1. Pixabay Official API (100% free, no CAPTCHA, high-res real photos)
+    pixabay_key = os.getenv("PIXABAY_API_KEY", "").strip()
+    if pixabay_key:
+        try:
+            pb_res = requests.get(
+                "https://pixabay.com/api/",
+                params={
+                    "key": pixabay_key,
+                    "q": query,
+                    "image_type": "photo",
+                    "orientation": "horizontal",
+                    "per_page": min(limit, 50),
+                    "safesearch": "true",
+                },
+                timeout=15,
+            )
+            if pb_res.status_code == 200:
+                for hit in pb_res.json().get("hits", []):
+                    u = hit.get("largeImageURL") or hit.get("webformatURL") or ""
+                    if u.startswith("http") and u not in urls:
+                        urls.append(u)
+                if urls:
+                    return urls[:limit]
+            else:
+                print(f"[IMAGE SEARCH] Pixabay status {pb_res.status_code}: {pb_res.text[:120]}")
+        except Exception as exc:
+            print(f"[IMAGE SEARCH] Pixabay error: {exc}")
+
     # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
     cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
     cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
@@ -196,6 +224,34 @@ def _extract_unsplash_urls(query: str, limit: int = 20) -> list[str]:
     """Fetch clean, text-free, watermark-free photography from Unsplash."""
     urls: list[str] = []
 
+    # -1. Pixabay Official API (100% free, no CAPTCHA, high-res real photos)
+    pixabay_key = os.getenv("PIXABAY_API_KEY", "").strip()
+    if pixabay_key:
+        try:
+            pb_res = requests.get(
+                "https://pixabay.com/api/",
+                params={
+                    "key": pixabay_key,
+                    "q": query,
+                    "image_type": "photo",
+                    "orientation": "horizontal",
+                    "per_page": min(limit, 50),
+                    "safesearch": "true",
+                },
+                timeout=15,
+            )
+            if pb_res.status_code == 200:
+                for hit in pb_res.json().get("hits", []):
+                    u = hit.get("largeImageURL") or hit.get("webformatURL") or ""
+                    if u.startswith("http") and u not in urls:
+                        urls.append(u)
+                if urls:
+                    return urls[:limit]
+            else:
+                print(f"[IMAGE SEARCH] Pixabay status {pb_res.status_code}: {pb_res.text[:120]}")
+        except Exception as exc:
+            print(f"[IMAGE SEARCH] Pixabay error: {exc}")
+
     # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
     cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
     cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
@@ -249,6 +305,34 @@ def _extract_unsplash_urls(query: str, limit: int = 20) -> list[str]:
 def _extract_wikimedia_urls(query: str, limit: int = 20) -> list[str]:
     """Fetch clean, real-world photos from Wikimedia Commons."""
     urls: list[str] = []
+
+    # -1. Pixabay Official API (100% free, no CAPTCHA, high-res real photos)
+    pixabay_key = os.getenv("PIXABAY_API_KEY", "").strip()
+    if pixabay_key:
+        try:
+            pb_res = requests.get(
+                "https://pixabay.com/api/",
+                params={
+                    "key": pixabay_key,
+                    "q": query,
+                    "image_type": "photo",
+                    "orientation": "horizontal",
+                    "per_page": min(limit, 50),
+                    "safesearch": "true",
+                },
+                timeout=15,
+            )
+            if pb_res.status_code == 200:
+                for hit in pb_res.json().get("hits", []):
+                    u = hit.get("largeImageURL") or hit.get("webformatURL") or ""
+                    if u.startswith("http") and u not in urls:
+                        urls.append(u)
+                if urls:
+                    return urls[:limit]
+            else:
+                print(f"[IMAGE SEARCH] Pixabay status {pb_res.status_code}: {pb_res.text[:120]}")
+        except Exception as exc:
+            print(f"[IMAGE SEARCH] Pixabay error: {exc}")
 
     # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
     cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
