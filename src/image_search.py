@@ -284,10 +284,21 @@ def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
     try:
         text = ""
         if grok_key:
+            is_groq = grok_key.startswith("gsk_")
+            api_url = (
+                "https://api.groq.com/openai/v1/chat/completions"
+                if is_groq
+                else "https://api.x.ai/v1/chat/completions"
+            )
+            model_name = (
+                os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+                if is_groq
+                else os.getenv("GROK_MODEL", "grok-3-mini")
+            )
             res = requests.post(
-                "https://api.x.ai/v1/chat/completions",
+                api_url,
                 headers={"Authorization": f"Bearer {grok_key}", "Content-Type": "application/json"},
-                json={"model": os.getenv("GROK_MODEL", "grok-3-mini"), "messages": [{"role": "user", "content": prompt}], "temperature": 0.2},
+                json={"model": model_name, "messages": [{"role": "user", "content": prompt}], "temperature": 0.2},
                 timeout=15,
             )
             if res.status_code == 200:
