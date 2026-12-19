@@ -267,13 +267,13 @@ def _translate_topic_to_english(topic: str) -> str:
 
 
 def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
-    """Ask Gemini what clean, text-free, real-world photo queries to search for this topic."""
+    """Ask Grok (xAI) or Gemini what clean, text-free, real-world photo queries to search for this topic."""
     fallback = [en_topic, f"{en_topic} field"]
+    grok_key = (os.getenv("GROK_API_KEY") or os.getenv("XAI_API_KEY") or "").strip()
     key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key:
+    if not grok_key and not key:
         return fallback
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     prompt = (
         f"Video topic: {topic}\n"
         "Give 5 short English Google Image search queries (3-6 words each) to find "
@@ -282,19 +282,32 @@ def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
         "Return ONLY a JSON array of strings."
     )
     try:
-        res = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-            timeout=15,
-        )
-        if res.status_code == 200:
-            text = (
-                res.json()
-                .get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
+        text = ""
+        if grok_key:
+            res = requests.post(
+                "https://api.x.ai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {grok_key}", "Content-Type": "application/json"},
+                json={"model": os.getenv("GROK_MODEL", "grok-3-mini"), "messages": [{"role": "user", "content": prompt}], "temperature": 0.2},
+                timeout=15,
             )
+            if res.status_code == 200:
+                text = res.json()["choices"][0]["message"]["content"]
+        if not text and key:
+            model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            res = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}",
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=15,
+            )
+            if res.status_code == 200:
+                text = (
+                    res.json()
+                    .get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                )
+        if text:
             match = re.search(r"\[[\s\S]*?\]", text)
             if match:
                 queries = [q.strip() for q in json.loads(match.group(0)) if isinstance(q, str) and q.strip()]
