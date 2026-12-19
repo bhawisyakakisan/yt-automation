@@ -100,7 +100,7 @@ def generate_metadata(topic, audience, channel_info=None):
         "Generate a viral, intellectual, high-CTR YouTube metadata package in natural, captivating English.\n"
         "Requirements:\n"
         "1. title: Intriguing, click-worthy English title under 80 characters. Balance philosophical curiosity and viral hook (e.g. 'The Dark Forest Theory: Why Finding Aliens Is Our Worst Nightmare').\n"
-        "2. description: Well-structured, intellectual English description with an irresistible hook, key insights breakdown, book/theory synthesis, and call-to-action.\n"
+        "2. description: Well-structured, engaging Hindi description (written in Hindi / Devanagari script) with an irresistible hook, key farming insights breakdown, and call-to-action to subscribe to Kisan Badlega with the slogan 'किसान बदलेगा तो देश बदलेगा'.\n"
         "3. tags: Array of 20-30 high-ranking English search tags relevant to books, psychology, theories, and this specific topic.\n"
         "4. hashtags: 3-5 relevant hashtags including #BeyondTheObvious.\n"
         "5. thumbnail_format: pick one of 'paradox', 'glitch', or 'mystery'.\n"
@@ -260,6 +260,7 @@ Language: {lang} ONLY. Speak the entire conversation in natural, fluent, engagin
 Style: A deep, mind-expanding podcast conversation between two brilliant thinkers deconstructing the topic's most profound lessons, psychological paradoxes, and real-world implications.
 Duration Rule: Keep the complete conversation around {max_dur} minutes ({min_dur} to {max_dur} minutes maximum, NEVER exceed {max_dur} minutes). Pace all points cleanly and deliver a complete, natural conclusion before the {max_dur}-minute mark.
 Focus: Dive straight into the core of the idea with vivid storytelling, clear pacing, and strong verbal hooks.
+Call to Action & Slogan: Naturally include 2-3 times during the conversation a clear call-to-action asking listeners to subscribe to the channel "Kisan Badlega" and say the slogan "किसान बदलेगा तो देश बदलेगा" (Kisan badlega to desh badlega).
 """
     (out / "notebooklm_prompt.txt").write_text(prompt, encoding="utf-8")
     print(f"Research pack created: {out}")

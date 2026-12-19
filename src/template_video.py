@@ -38,7 +38,7 @@ LAYOUT_PAIRS = [
     ("right", "left"),
     ("left", "right"),
 ]
-IMAGE_ANIMS = ["slide-right", "slide-left", "zoom-out", "slide-up", "zoom"]
+IMAGE_ANIMS = ["none"]
 TRANSITIONS = ["push-down", "push-up", "push-right", "push-left", "zoom-out", "fade"]
 
 

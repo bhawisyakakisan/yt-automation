@@ -369,7 +369,7 @@ def fetch_gemini_web_metadata(topic: str, storage_state: Path) -> dict | None:
     prompt = (
         f"You are a YouTube strategist for 'KISAN BADLEGA' (Indian farming & agriculture channel).\n"
         f"Topic: {topic}\n"
-        "Generate a high-CTR Hindi/Hinglish YouTube title (under 80 chars), a clear farming description, "
+        "Generate a high-CTR Hindi/Hinglish YouTube title (under 80 chars), a clear farming description in Hindi (Devanagari script), "
         "and 15 relevant tags. Return ONLY a JSON object with keys: title, description, tags (array of strings)."
     )
     try:

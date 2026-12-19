@@ -552,7 +552,6 @@ def download_topic_images(
                 break
 
         if not downloaded:
-            print(f"[IMAGE CSV] Using gradient fallback for {out_path.name}")
-            _save_gradient_fallback(out_path)
+            print(f"[IMAGE CSV] Skipping gradient fallback for {out_path.name} (no valid image downloaded).")
 
     return results
