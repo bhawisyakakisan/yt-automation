@@ -545,6 +545,54 @@ def render_with_chrome(html_file: Path, out_path: Path) -> bool:
         return False
 
 
+DRIVE_THUMBNAILS_FOLDER_ID = "1PgVYksakTyDdgh2H4pE1aNJhR4l5yn9v"
+
+
+def _normalize_name(text: str) -> str:
+    return re.sub(r"[\s_\-]+", " ", Path(text).stem).strip().lower()
+
+
+def fetch_thumbnail_from_drive(topic: str, out_path: Path, folder_id: str = DRIVE_THUMBNAILS_FOLDER_ID) -> bool:
+    """Download a topic-matched thumbnail from the shared Google Drive folder; return False if not found."""
+    try:
+        import gdown
+        tmp_dir = Path("output/_drive_thumbs")
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        print(f"[THUMBNAIL] Checking Google Drive folder ({folder_id}) for topic: {topic}")
+        gdown.download_folder(id=folder_id, output=str(tmp_dir), quiet=True, remaining_ok=True)
+
+        target_norm = _normalize_name(topic)
+        image_exts = {".jpg", ".jpeg", ".png", ".webp"}
+        candidates = [p for p in tmp_dir.rglob("*") if p.is_file() and p.suffix.lower() in image_exts]
+        if not candidates:
+            print("[THUMBNAIL] No image files found in Google Drive folder; skipping thumbnail.")
+            return False
+
+        best = None
+        for p in candidates:
+            if _normalize_name(p.name) == target_norm:
+                best = p
+                break
+        if best is None:
+            for p in candidates:
+                norm = _normalize_name(p.name)
+                if target_norm in norm or norm in target_norm:
+                    best = p
+                    break
+
+        if best is None:
+            print(f"[THUMBNAIL] No matching thumbnail found for '{topic}' in Google Drive; skipping.")
+            return False
+
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        Image.open(best).convert("RGB").save(out_path, format="JPEG", quality=95)
+        print(f"[THUMBNAIL] Downloaded matching Drive thumbnail: {best.name} -> {out_path}")
+        return True
+    except Exception as exc:
+        print(f"[THUMBNAIL] Google Drive thumbnail fetch failed ({exc}); skipping thumbnail.")
+        return False
+
+
 def make_thumbnail(
     metadata_path: str = None,
     output: str = "output/thumbnail.jpg",
@@ -554,10 +602,24 @@ def make_thumbnail(
     channel_name: str = "Kisan bdlega",
     template: str = None,
     mode: str = "ai"
-) -> str:
-    """Main entrypoint: generates a pro high-CTR YouTube thumbnail."""
+) -> str | None:
+    """Main entrypoint: fetches topic-matched thumbnail from Google Drive; skips (returns None) if not found."""
     out_path = Path(output).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    meta = {}
+    if metadata_path and Path(metadata_path).exists():
+        meta = json.loads(Path(metadata_path).read_text(encoding="utf-8"))
+    topic = meta.get("topic") or meta.get("title") or text or ""
+    if not topic:
+        print("[THUMBNAIL] No topic provided; skipping thumbnail.")
+        return None
+
+    if fetch_thumbnail_from_drive(topic, out_path):
+        return str(out_path)
+    return None
+
+    # Legacy AI generation below (disabled)
     temp_dir = out_path.parent / "_thumb_temp"
     temp_dir.mkdir(parents=True, exist_ok=True)
 
