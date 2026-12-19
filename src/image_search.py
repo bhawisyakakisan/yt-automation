@@ -291,7 +291,7 @@ def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
                 else "https://api.x.ai/v1/chat/completions"
             )
             model_name = (
-                os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+                os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
                 if is_groq
                 else os.getenv("GROK_MODEL", "grok-3-mini")
             )
