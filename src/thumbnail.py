@@ -456,7 +456,21 @@ def generate_pollinations_background(prompt: str, out_path: Path) -> bool:
     """Free Pollinations Flux AI thumbnail generator."""
     try:
         import requests
-        clean_prompt = prompt.replace("\n", " ").strip()[:500]
+        if "MASTER PROMPT" in prompt or len(prompt) > 300:
+            topic_match = re.search(r"(?:Topic|VIDEO TOPIC)\s*:\s*(.+)", prompt, flags=re.I)
+            topic_hint = topic_match.group(1).strip()[:80] if topic_match else "modern Indian agriculture"
+            try:
+                from src.image_search import _translate_topic_to_english
+                topic_hint = _translate_topic_to_english(topic_hint)
+            except Exception:
+                pass
+            clean_prompt = (
+                f"Photorealistic YouTube thumbnail background, Indian farmer in lush green farm, "
+                f"{topic_hint}, golden hour sunlight, dramatic cinematic lighting, vibrant colors, "
+                "8k DSLR photography, ultra detailed, no text, no words, no watermark"
+            )
+        else:
+            clean_prompt = prompt.replace("\n", " ").strip()[:500]
         encoded = urllib.parse.quote(clean_prompt)
         url = f"https://image.pollinations.ai/prompt/{encoded}?width=1280&height=720&model=flux&nologo=true"
         headers = {
@@ -684,16 +698,11 @@ def make_thumbnail(
             if not bg_ready:
                 print("[THUMBNAIL] Gemini Web did not return an image; falling back to GEMINI_API_KEY...")
 
-    # C. Imagen 3 via GEMINI_API_KEY
+    # C. Imagen 3 / Gemini Image via GEMINI_API_KEY
     gemini_key = os.getenv("GEMINI_API_KEY", "")
     if not bg_ready and gemini_key:
-        print("[THUMBNAIL] Attempting Google Imagen 3 generation...")
+        print("[THUMBNAIL] Attempting Google Imagen 3 / Gemini Image generation...")
         bg_ready = generate_imagen3_background(img_prompt, gemini_key, bg_img_path)
-
-    # C. Pollinations Flux fallback
-    if not bg_ready:
-        print("[THUMBNAIL] Falling back to Pollinations AI generation...")
-        bg_ready = generate_pollinations_background(img_prompt, bg_img_path)
 
     # D. Video frame extraction fallback
     if not bg_ready and video_path and Path(video_path).is_file():
