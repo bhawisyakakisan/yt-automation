@@ -49,6 +49,40 @@ def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     google_url = f"https://www.google.com/search?q={encoded}&udm=2&hl=en&safe=active"
     urls: list[str] = []
 
+    # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
+    cse_key = (os.getenv("GOOGLE_CSE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
+    cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
+    if cse_key and cse_cx:
+        try:
+            for start_idx in (1, 11):
+                if len(urls) >= limit:
+                    break
+                cse_res = requests.get(
+                    "https://www.googleapis.com/customsearch/v1",
+                    params={
+                        "key": cse_key,
+                        "cx": cse_cx,
+                        "q": f"{query} agriculture India photo",
+                        "searchType": "image",
+                        "num": 10,
+                        "start": start_idx,
+                        "safe": "active",
+                    },
+                    timeout=15,
+                )
+                if cse_res.status_code == 200:
+                    for item in cse_res.json().get("items", []):
+                        u = item.get("link", "")
+                        if u.startswith("http") and _is_clean_image_url(u) and u not in urls:
+                            urls.append(u)
+                else:
+                    print(f"[IMAGE SEARCH] Google CSE status {cse_res.status_code}: {cse_res.text[:120]}")
+                    break
+            if urls:
+                return urls[:limit]
+        except Exception as exc:
+            print(f"[IMAGE SEARCH] Google CSE error: {exc}")
+
     # 1. Google Images via Playwright (extracts imgurl= links & large loaded images)
     try:
         from playwright.sync_api import sync_playwright
@@ -161,6 +195,40 @@ def _save_gradient_fallback(out_path: Path):
 def _extract_unsplash_urls(query: str, limit: int = 20) -> list[str]:
     """Fetch clean, text-free, watermark-free photography from Unsplash."""
     urls: list[str] = []
+
+    # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
+    cse_key = (os.getenv("GOOGLE_CSE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
+    cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
+    if cse_key and cse_cx:
+        try:
+            for start_idx in (1, 11):
+                if len(urls) >= limit:
+                    break
+                cse_res = requests.get(
+                    "https://www.googleapis.com/customsearch/v1",
+                    params={
+                        "key": cse_key,
+                        "cx": cse_cx,
+                        "q": f"{query} agriculture India photo",
+                        "searchType": "image",
+                        "num": 10,
+                        "start": start_idx,
+                        "safe": "active",
+                    },
+                    timeout=15,
+                )
+                if cse_res.status_code == 200:
+                    for item in cse_res.json().get("items", []):
+                        u = item.get("link", "")
+                        if u.startswith("http") and _is_clean_image_url(u) and u not in urls:
+                            urls.append(u)
+                else:
+                    print(f"[IMAGE SEARCH] Google CSE status {cse_res.status_code}: {cse_res.text[:120]}")
+                    break
+            if urls:
+                return urls[:limit]
+        except Exception as exc:
+            print(f"[IMAGE SEARCH] Google CSE error: {exc}")
     try:
         res = requests.get(
             "https://unsplash.com/napi/search/photos",
@@ -181,6 +249,40 @@ def _extract_unsplash_urls(query: str, limit: int = 20) -> list[str]:
 def _extract_wikimedia_urls(query: str, limit: int = 20) -> list[str]:
     """Fetch clean, real-world photos from Wikimedia Commons."""
     urls: list[str] = []
+
+    # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
+    cse_key = (os.getenv("GOOGLE_CSE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
+    cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
+    if cse_key and cse_cx:
+        try:
+            for start_idx in (1, 11):
+                if len(urls) >= limit:
+                    break
+                cse_res = requests.get(
+                    "https://www.googleapis.com/customsearch/v1",
+                    params={
+                        "key": cse_key,
+                        "cx": cse_cx,
+                        "q": f"{query} agriculture India photo",
+                        "searchType": "image",
+                        "num": 10,
+                        "start": start_idx,
+                        "safe": "active",
+                    },
+                    timeout=15,
+                )
+                if cse_res.status_code == 200:
+                    for item in cse_res.json().get("items", []):
+                        u = item.get("link", "")
+                        if u.startswith("http") and _is_clean_image_url(u) and u not in urls:
+                            urls.append(u)
+                else:
+                    print(f"[IMAGE SEARCH] Google CSE status {cse_res.status_code}: {cse_res.text[:120]}")
+                    break
+            if urls:
+                return urls[:limit]
+        except Exception as exc:
+            print(f"[IMAGE SEARCH] Google CSE error: {exc}")
     try:
         res = requests.get(
             "https://commons.wikimedia.org/w/api.php",
