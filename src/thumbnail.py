@@ -586,6 +586,12 @@ def fetch_thumbnail_from_drive(topic: str, out_path: Path, folder_id: str = DRIV
 
         out_path.parent.mkdir(parents=True, exist_ok=True)
         Image.open(best).convert("RGB").save(out_path, format="JPEG", quality=95)
+        try:
+            from src.gemini_web import _remove_gemini_watermark
+            _remove_gemini_watermark(out_path)
+            print("[THUMBNAIL] Removed bottom-right Gemini watermark.")
+        except Exception as wm_exc:
+            print(f"[THUMBNAIL] Watermark removal skipped: {wm_exc}")
         print(f"[THUMBNAIL] Downloaded matching Drive thumbnail: {best.name} -> {out_path}")
         return True
     except Exception as exc:
