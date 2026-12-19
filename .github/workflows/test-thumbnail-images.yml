@@ -30,6 +30,7 @@ jobs:
         env:
           NOTEBOOKLM_MASTER_TOKEN_JSON: ${{ secrets.NOTEBOOKLM_MASTER_TOKEN_JSON }}
           NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+          GEMINI_WEB_AUTH_JSON: ${{ secrets.GEMINI_WEB_AUTH_JSON }}
         run: |
           python - << 'EOF'
           import json, os
@@ -37,6 +38,7 @@ jobs:
 
           master_val = os.environ.get("NOTEBOOKLM_MASTER_TOKEN_JSON", "").strip()
           auth_val = os.environ.get("NOTEBOOKLM_AUTH_JSON", "").strip()
+          gemini_val = os.environ.get("GEMINI_WEB_AUTH_JSON", "").strip()
 
           if master_val:
               data = json.loads(master_val)
@@ -49,6 +51,11 @@ jobs:
               data = json.loads(auth_val)
               Path("storage_state.json").write_text(json.dumps(data), encoding="utf-8")
               print("Restored storage_state.json")
+          if gemini_val:
+              data = json.loads(gemini_val)
+              Path("gemini_storage_state.json").write_text(json.dumps(data), encoding="utf-8")
+              Path("storage_state.json").write_text(json.dumps(data), encoding="utf-8")
+              print("Restored gemini_storage_state.json")
           EOF
           notebooklm --storage storage_state.json auth refresh || true
 
