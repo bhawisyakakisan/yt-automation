@@ -83,21 +83,6 @@ def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     except Exception as exc:
         print(f"[IMAGE SEARCH] Google Playwright search error: {exc}")
 
-    # Bing Images HTTP fallback (direct high-res murl) if Google returned too few
-    if len(urls) < limit:
-        try:
-            bing_q = urllib.parse.quote_plus(f"{query} agriculture India photo")
-            bing_url = f"https://www.bing.com/images/search?q={bing_q}&qft=+filterui:imagesize-large&form=IRFLTR"
-            res = requests.get(bing_url, headers=HEADERS, timeout=20)
-            if res.status_code == 200:
-                for u in re.findall(r'murl&quot;:&quot;(https?://[^&]+)&quot;', res.text):
-                    if u not in urls and _is_clean_image_url(u):
-                        urls.append(u)
-                    if len(urls) >= limit:
-                        break
-        except Exception as exc:
-            print(f"[IMAGE SEARCH] Bing fallback error: {exc}")
-
     return urls
 
 
