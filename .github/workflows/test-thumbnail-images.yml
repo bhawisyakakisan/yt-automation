@@ -57,7 +57,9 @@ jobs:
               Path("storage_state.json").write_text(json.dumps(data), encoding="utf-8")
               print("Restored gemini_storage_state.json")
           EOF
-          notebooklm --storage storage_state.json auth refresh || true
+          if [ -z "${{ secrets.GEMINI_WEB_AUTH_JSON }}" ]; then
+            notebooklm --storage storage_state.json auth refresh || true
+          fi
 
       - name: Generate test thumbnail (Gemini Web)
         env:
