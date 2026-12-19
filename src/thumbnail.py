@@ -698,41 +698,7 @@ def make_thumbnail(
             if not bg_ready:
                 print("[THUMBNAIL] Gemini Web did not return an image; falling back to GEMINI_API_KEY...")
 
-    # C. ChatGPT Web fallback (if chatgpt_storage_state.json is available)
-    if not bg_ready:
-        chatgpt_state = Path("chatgpt_storage_state.json")
-        if chatgpt_state.exists():
-            try:
-                from playwright.sync_api import sync_playwright
-                print("[THUMBNAIL] Attempting ChatGPT Web image generation...")
-                with sync_playwright() as p:
-                    browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
-                    ctx = browser.new_context(storage_state=str(chatgpt_state))
-                    page = ctx.new_page()
-                    page.goto("https://chatgpt.com/", wait_until="domcontentloaded", timeout=30000)
-                    page.wait_for_timeout(3000)
-                    textarea = page.locator("textarea, #prompt-textarea").first
-                    if textarea.count() > 0:
-                        textarea.fill(f"Generate a 16:9 photorealistic YouTube thumbnail image (no text): {img_prompt[:600]}")
-                        page.keyboard.press("Enter")
-                        page.wait_for_timeout(45000)
-                        imgs = page.locator("img[src*='oaidalleapiprodscus'], img[src*='files.oaiusercontent.com']")
-                        if imgs.count() > 0:
-                            img_url = imgs.last.get_attribute("src")
-                            if img_url:
-                                import requests
-                                r = requests.get(img_url, timeout=30)
-                                if r.status_code == 200 and len(r.content) > 10000:
-                                    bg_img_path.write_bytes(r.content)
-                                    bg_ready = True
-                                    print(f"[CHATGPT WEB] Successfully generated thumbnail: {bg_img_path}")
-                    browser.close()
-            except Exception as exc:
-                print(f"[THUMBNAIL] ChatGPT Web generation failed ({exc}); falling back to GEMINI_API_KEY...")
-        if not bg_ready:
-            print("[THUMBNAIL] ChatGPT Web did not return an image; falling back to GEMINI_API_KEY...")
-
-    # D. Imagen 3 / Gemini Image via GEMINI_API_KEY
+    # C. Imagen 3 / Gemini Image via GEMINI_API_KEY
     gemini_key = os.getenv("GEMINI_API_KEY", "")
     if not bg_ready and gemini_key:
         print("[THUMBNAIL] Attempting Google Imagen 3 / Gemini Image generation...")
