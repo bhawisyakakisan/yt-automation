@@ -53,9 +53,9 @@ jobs:
             unset NOTEBOOKLM_AUTH_JSON
             EMAIL=$(python -c 'import json, os; d = json.loads(os.environ.get("NOTEBOOKLM_MASTER_TOKEN_JSON", "{}")); print(d.get("email", ""))')
             if [ -n "$EMAIL" ]; then
-              notebooklm --storage storage_state.json login --master-token --account "$EMAIL" || true
+              xvfb-run -a notebooklm --storage storage_state.json login --master-token --account "$EMAIL" || true
             else
-              notebooklm --storage storage_state.json login --master-token || true
+              xvfb-run -a notebooklm --storage storage_state.json login --master-token || true
             fi
           fi
           notebooklm --storage storage_state.json auth refresh || true
