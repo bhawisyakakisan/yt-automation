@@ -40,6 +40,7 @@ jobs:
 
           if master_val:
               data = json.loads(master_val)
+              Path("master_token.json").write_text(master_val, encoding="utf-8")
               prof_dir = Path.home() / ".notebooklm" / "profiles" / "default"
               prof_dir.mkdir(parents=True, exist_ok=True)
               (prof_dir / "master_token.json").write_text(json.dumps(data), encoding="utf-8")
@@ -49,15 +50,6 @@ jobs:
               Path("storage_state.json").write_text(json.dumps(data), encoding="utf-8")
               print("Restored storage_state.json")
           EOF
-          if [ ! -f storage_state.json ]; then
-            unset NOTEBOOKLM_AUTH_JSON
-            EMAIL=$(python -c 'import json, os; d = json.loads(os.environ.get("NOTEBOOKLM_MASTER_TOKEN_JSON", "{}")); print(d.get("email", ""))')
-            if [ -n "$EMAIL" ]; then
-              xvfb-run -a notebooklm --storage storage_state.json login --master-token --account "$EMAIL" || true
-            else
-              xvfb-run -a notebooklm --storage storage_state.json login --master-token || true
-            fi
-          fi
           notebooklm --storage storage_state.json auth refresh || true
 
       - name: Generate test thumbnail (Gemini Web)
