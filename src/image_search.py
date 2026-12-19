@@ -50,7 +50,7 @@ def _extract_google_image_urls(query: str, limit: int = 45) -> list[str]:
     urls: list[str] = []
 
     # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
-    cse_key = (os.getenv("GOOGLE_CSE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
+    cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
     cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
     if cse_key and cse_cx:
         try:
@@ -197,7 +197,7 @@ def _extract_unsplash_urls(query: str, limit: int = 20) -> list[str]:
     urls: list[str] = []
 
     # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
-    cse_key = (os.getenv("GOOGLE_CSE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
+    cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
     cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
     if cse_key and cse_cx:
         try:
@@ -251,7 +251,7 @@ def _extract_wikimedia_urls(query: str, limit: int = 20) -> list[str]:
     urls: list[str] = []
 
     # 0. Official Google Custom Search JSON API (no CAPTCHA/bot block)
-    cse_key = (os.getenv("GOOGLE_CSE_API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
+    cse_key = os.getenv("GOOGLE_CSE_API_KEY", "").strip()
     cse_cx = os.getenv("GOOGLE_CSE_CX", "").strip()
     if cse_key and cse_cx:
         try:
