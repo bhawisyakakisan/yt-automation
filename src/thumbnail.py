@@ -738,6 +738,38 @@ def make_thumbnail(
         print("[THUMBNAIL] Attempting Google Imagen 3 / Gemini Image generation...")
         bg_ready = generate_imagen3_background(img_prompt, gemini_key, bg_img_path)
 
+    # E. Hugging Face Inference API (FLUX.1-schnell) via HF_TOKEN
+    hf_token = os.getenv("HF_TOKEN", "").strip()
+    if not bg_ready and hf_token:
+        try:
+            import requests
+            topic_hint = topic
+            try:
+                from src.image_search import _translate_topic_to_english
+                topic_hint = _translate_topic_to_english(topic)
+            except Exception:
+                pass
+            hf_prompt = (
+                f"Photorealistic YouTube thumbnail background, Indian farmer in lush green farm, "
+                f"{topic_hint}, golden hour sunlight, dramatic cinematic lighting, vibrant colors, "
+                "8k DSLR photography, ultra detailed, no text, no watermark"
+            )
+            print("[THUMBNAIL] Attempting Hugging Face FLUX.1-schnell generation...")
+            hf_res = requests.post(
+                "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+                headers={"Authorization": f"Bearer {hf_token}"},
+                json={"inputs": hf_prompt},
+                timeout=90,
+            )
+            if hf_res.status_code == 200 and len(hf_res.content) > 10000:
+                bg_img_path.write_bytes(hf_res.content)
+                bg_ready = True
+                print(f"[HF FLUX] Successfully generated AI thumbnail: {bg_img_path} ({len(hf_res.content):,} bytes)")
+            else:
+                print(f"[HF FLUX] Status {hf_res.status_code}: {hf_res.text[:120]}")
+        except Exception as exc:
+            print(f"[HF FLUX] Warning: Hugging Face request failed: {exc}")
+
     # D. Video frame extraction fallback
     if not bg_ready and video_path and Path(video_path).is_file():
         print("[THUMBNAIL] Falling back to video frame extraction...")
