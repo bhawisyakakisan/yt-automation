@@ -502,60 +502,57 @@ def _ask_ai_image_queries(topic: str, en_topic: str) -> list[str]:
     return fallback
 
 
+def _get_topic_urls_from_csv(topic: str, csv_path: Path = Path("context/topics.csv")) -> list[str]:
+    """Read curated image URLs for a topic from context/topics.csv ('image_urls' or 'img_1'..'img_15')."""
+    if not csv_path.exists():
+        return []
+    import csv
+    target = re.sub(r"\s+", " ", topic).strip().lower()
+    with csv_path.open("r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            row_topic = re.sub(r"\s+", " ", row.get("topic", "")).strip().lower()
+            if row_topic == target or (target and target in row_topic):
+                urls: list[str] = []
+                raw = (row.get("image_urls") or "").strip()
+                if raw:
+                    for part in re.split(r"[|\n,]+", raw):
+                        u = part.strip()
+                        if u.startswith("http"):
+                            urls.append(u)
+                for i in range(1, 16):
+                    u = (row.get(f"img_{i}") or "").strip()
+                    if u.startswith("http") and u not in urls:
+                        urls.append(u)
+                return urls
+    return []
+
+
 def download_topic_images(
     topic: str,
     prompts_and_paths: list[tuple[str, Path]],
 ) -> dict[Path, bool]:
-    """Ask AI what images are needed, then search & download clean images."""
+    """Download curated image URLs for this topic from context/topics.csv."""
     results = {out: False for _, out in prompts_and_paths}
     if not prompts_and_paths:
         return results
 
-    candidate_pool: list[str] = []
-    seen_pool: set[str] = set()
-
-    en_topic = _translate_topic_to_english(topic)
-    queries = _ask_ai_image_queries(topic, en_topic)
-
-    # Google Images first with user's clean exclusions
-    for q in queries:
-        found = _extract_google_image_urls(q, limit=len(prompts_and_paths) * 2)
-        for u in found:
-            if u not in seen_pool:
-                seen_pool.add(u)
-                candidate_pool.append(u)
-        if len(candidate_pool) >= len(prompts_and_paths) * 3:
-            break
-        time.sleep(0.4)
-
-    # Top up with clean, text-free photography from Unsplash & Wikimedia Commons
-    if len(candidate_pool) < len(prompts_and_paths) * 2:
-        for extractor in (_extract_unsplash_urls, _extract_wikimedia_urls):
-            for u in extractor(en_topic, limit=15):
-                if u not in seen_pool:
-                    seen_pool.add(u)
-                    candidate_pool.append(u)
-
-    print(f"[IMAGE SEARCH] Found {len(candidate_pool)} clean image candidates for '{topic}'.")
+    candidate_pool = _get_topic_urls_from_csv(topic)
+    print(f"[IMAGE CSV] Found {len(candidate_pool)} curated URL(s) in context/topics.csv for '{topic}'.")
 
     pool_idx = 0
     for idx, (_, out_path) in enumerate(prompts_and_paths, 1):
-        if out_path.exists() and out_path.stat().st_size > 8000:
-            results[out_path] = True
-            continue
-
         downloaded = False
         while pool_idx < len(candidate_pool):
             url = candidate_pool[pool_idx]
             pool_idx += 1
-            if _download_valid_image(url, out_path):
-                print(f"[IMAGE SEARCH] Downloaded {idx}/{len(prompts_and_paths)} -> {out_path.name}")
+            if _download_valid_image(url, out_path, min_width=400, min_height=250):
+                print(f"[IMAGE CSV] Downloaded {idx}/{len(prompts_and_paths)} -> {out_path.name}")
                 results[out_path] = True
                 downloaded = True
                 break
 
         if not downloaded:
-            print(f"[IMAGE SEARCH] Using gradient fallback for {out_path.name}")
+            print(f"[IMAGE CSV] Using gradient fallback for {out_path.name}")
             _save_gradient_fallback(out_path)
 
     return results
