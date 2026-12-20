@@ -954,8 +954,11 @@ function prepareScene(index) {
 
     if (scene.image) {
         imageCard.style.display = "block";
-        sceneImage.src = scene.image;
-        sceneImage.style.transform = "scale(1.08)";
+        if (sceneImage.getAttribute("data-src") !== scene.image) {
+            sceneImage.setAttribute("data-src", scene.image);
+            sceneImage.src = scene.image;
+            sceneImage.style.transform = "scale(1.08)";
+        }
     } else {
         imageCard.style.display = "none";
     }
@@ -996,7 +999,14 @@ function animateImage(scene, localTime) {
 
     const drift = clamp(localTime / duration);
 
-    imageCard.style.opacity = String(Math.min(enter, exit));
+    if (scene.transition === "none") {
+        x = 0;
+        y = 0;
+        scale = 1;
+        imageCard.style.opacity = "1";
+    } else {
+        imageCard.style.opacity = String(Math.min(enter, exit));
+    }
     imageCard.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     sceneImage.style.transform = `scale(${scale + drift * 0.035})`;
 }
