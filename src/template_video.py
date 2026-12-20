@@ -37,6 +37,7 @@ DEFAULT_TEMPLATE = ROOT / "context" / "video_templates" / "dual_layer_editorial.
 LAYOUT_PAIRS = [
     ("right", "left"),
     ("left", "right"),
+    ("center", "center"),
 ]
 IMAGE_ANIMS = ["zoom", "zoom-out"]
 TRANSITIONS = ["push-down", "push-up", "push-right", "push-left", "zoom-out", "fade"]
