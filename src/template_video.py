@@ -485,16 +485,27 @@ def generate_scene_images(
         print(f"[IMAGES] Searching Google Images for '{search_topic}' ({len(pending_prompts)} scenes)...")
         download_topic_images(search_topic, pending_prompts)
 
-    valid_count = sum(1 for rel in generated_paths if (images_dir / Path(rel).name).exists() and (images_dir / Path(rel).name).stat().st_size > 8000)
+    valid_paths = [rel for rel in generated_paths if (images_dir / Path(rel).name).exists() and (images_dir / Path(rel).name).stat().st_size > 8000]
     min_required = min(len(generated_paths), 10)
-    if valid_count < min_required:
-        raise RuntimeError(f"Only {valid_count} Google images downloaded; at least {min_required} are required (no fallback).")
+    if len(valid_paths) < min_required:
+        raise RuntimeError(f"Only {len(valid_paths)} Google images downloaded; at least {min_required} are required (no fallback).")
 
+    prev_img_idx = -1
+    layout_idx = -1
     for i, s in enumerate(scenes):
-        img_idx = min(len(generated_paths) - 1, (i * len(generated_paths)) // max(1, len(scenes)))
-        rel = generated_paths[img_idx]
+        img_idx = min(len(valid_paths) - 1, (i * len(valid_paths)) // max(1, len(scenes)))
+        rel = valid_paths[img_idx]
         s["image"] = rel
         s["backgroundImage"] = rel
+        if img_idx != prev_img_idx:
+            layout_idx += 1
+            s["transition"] = TRANSITIONS[layout_idx % len(TRANSITIONS)]
+        else:
+            s["transition"] = "none"
+        img_pos, txt_pos = LAYOUT_PAIRS[layout_idx % len(LAYOUT_PAIRS)]
+        s["imagePosition"] = img_pos
+        s["textPosition"] = txt_pos
+        prev_img_idx = img_idx
         s.pop("image_prompt", None)
     return scenes
 
