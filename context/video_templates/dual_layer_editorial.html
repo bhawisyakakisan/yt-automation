@@ -1106,9 +1106,11 @@ function prepareScene(index) {
 
         imageCard.style.display = "block";
 
-        sceneImage.src = scene.image;
-
-        sceneImage.style.transform = "scale(1.08)";
+        if (sceneImage.getAttribute("data-src") !== scene.image) {
+            sceneImage.setAttribute("data-src", scene.image);
+            sceneImage.src = scene.image;
+            sceneImage.style.transform = "scale(1.08)";
+        }
 
     } else {
 
@@ -1199,7 +1201,7 @@ function animateImage(scene, localTime) {
 
     const drift = clamp(localTime / duration);
 
-    imageCard.style.opacity = String(
+    imageCard.style.opacity = scene.transition === "none" ? "1" : String(
         Math.min(enter, exit)
     );
 
