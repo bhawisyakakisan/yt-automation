@@ -1008,7 +1008,7 @@ function animateImage(scene, localTime) {
         imageCard.style.opacity = String(Math.min(enter, exit));
     }
     imageCard.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-    sceneImage.style.transform = `scale(${scale + drift * 0.035})`;
+    sceneImage.style.transform = scene.transition === "none" ? "scale(1.02)" : `scale(${scale + drift * 0.035})`;
 }
 
 /* BACKGROUND ANIMATION */

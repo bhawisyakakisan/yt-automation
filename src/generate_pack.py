@@ -51,12 +51,11 @@ def generate_metadata(topic, audience, channel_info=None):
     fallback = {
         "title": f"{topic} | {ch_name}",
         "description": (
-            f"Welcome to {ch_name}.\n\n"
-            f"In this deep dive, we explore: {topic}.\n\n"
-            f"We share practical farming techniques, crop protection tips, modern agriculture "
-            f"insights, and real field solutions for Indian farmers.\n\n"
-            f"📌 Subscribe to {ch_name} for regular farming guides, crop care, "
-            f"and modern agriculture updates.\n\n"
+            f"{ch_name} में आपका स्वागत है।\n\n"
+            f"इस वीडियो में हम विस्तार से जानेंगे: {topic}।\n\n"
+            f"हम भारतीय किसानों के लिए आधुनिक खेती की तकनीक, फसल सुरक्षा के उपाय और अधिक मुनाफे की सटीक जानकारी साझा करते हैं।\n\n"
+            f"📌 खेती से जुड़ी ऐसी ही उपयोगी जानकारी के लिए {ch_name} को सब्सक्राइब करें।\n"
+            f"किसान बदलेगा तो देश बदलेगा!\n\n"
             f"#KisanBadlega #Farming #Agriculture #IndianFarmer #Kheti"
         ),
         "tags": [
