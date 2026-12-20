@@ -1201,9 +1201,16 @@ function animateImage(scene, localTime) {
 
     const drift = clamp(localTime / duration);
 
-    imageCard.style.opacity = scene.transition === "none" ? "1" : String(
-        Math.min(enter, exit)
-    );
+    if (scene.transition === "none") {
+        x = 0;
+        y = 0;
+        scale = 1;
+        imageCard.style.opacity = "1";
+    } else {
+        imageCard.style.opacity = String(
+            Math.min(enter, exit)
+        );
+    }
 
     imageCard.style.transform =
         `translate(${x}px, ${y}px) scale(${scale})`;
