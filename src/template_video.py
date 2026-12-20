@@ -38,7 +38,7 @@ LAYOUT_PAIRS = [
     ("right", "left"),
     ("left", "right"),
 ]
-IMAGE_ANIMS = ["none"]
+IMAGE_ANIMS = ["zoom", "zoom-out"]
 TRANSITIONS = ["push-down", "push-up", "push-right", "push-left", "zoom-out", "fade"]
 
 
@@ -199,9 +199,19 @@ def normalize_scenes(
 
     total = len(cleaned)
     final_scenes = []
+    layout_idx = 0
+    prev_title = None
+    prev_img_group = -1
     for i, s in enumerate(cleaned):
         scene_dur = s["end"] - s["start"]
-        img_pos, txt_pos = LAYOUT_PAIRS[i % len(LAYOUT_PAIRS)]
+        img_group = i // max(1, total // 15)
+        cur_title = s["title"].strip()
+        if prev_title is not None and cur_title != prev_title and img_group != prev_img_group:
+            layout_idx += 1
+        scene_transition = TRANSITIONS[i % len(TRANSITIONS)] if (i == 0 or img_group != prev_img_group) else "none"
+        prev_title = cur_title
+        prev_img_group = img_group
+        img_pos, txt_pos = LAYOUT_PAIRS[layout_idx % len(LAYOUT_PAIRS)]
         words = s["words"] or _build_word_timings(s["title"], scene_dur)
         # Validate word entries
         valid_words = []
@@ -234,7 +244,7 @@ def normalize_scenes(
             "imagePosition": img_pos,
             "textPosition": txt_pos,
             "imageAnimation": IMAGE_ANIMS[i % len(IMAGE_ANIMS)],
-            "transition": TRANSITIONS[i % len(TRANSITIONS)],
+            "transition": scene_transition,
             "footerLeft": topic.upper()[:28],
             "footerRight": f"{i + 1:02d} / {total:02d}",
             "words": valid_words,
