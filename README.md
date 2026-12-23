@@ -366,3 +366,15 @@ yt-automate/
 - Default upload privacy is set to `private` to allow manual verification before videos go public.
 "# yt-automation" 
 "# yt-automation" 
+
+
+---
+
+## Thumbnail Image Cleanup (`src/image_cleanup.py`)
+- Performs **non-destructive, localized retouching** (e.g., removing bottom-right Gemini watermarks) while preserving 100% of original dimensions, aspect ratio, colors, and agricultural details.
+- Supports `JPG`, `JPEG`, `PNG`, and `WebP`, plus batch processing and side-by-side before/after previews.
+- Configured via `image_cleanup` in `config/settings.json` (`enabled`, `backend`: `"auto"` | `"lama"` | `"opencv"`, `inpaint_radius`, `roi`, `max_mask_ratio`, `save_previews`).
+- CLI usage:
+  ```bash
+  python -m src.image_cleanup --input output/_drive_thumbs --output output/cleaned_thumbs --preview-dir output/cleanup_previews
+  ```

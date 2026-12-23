@@ -37,5 +37,15 @@
     "watermark_position": "bottom-right",
     "watermark_margin_x": 25,
     "watermark_margin_y": 25
+  },
+  "image_cleanup": {
+    "enabled": true,
+    "backend": "auto",
+    "inpaint_radius": 3,
+    "roi": null,
+    "diff_threshold": 5,
+    "max_mask_ratio": 0.03,
+    "save_previews": false,
+    "preview_dir": "output/cleanup_previews"
   }
 }

@@ -93,44 +93,38 @@ def _rotate_google_cookies(storage_state: Path):
 
 
 def _remove_gemini_watermark(img_path: Path) -> None:
-    """Remove bottom-right Gemini watermark without cropping (keeps 100% of the image)."""
+    """Remove bottom-right Gemini watermark without cropping or smudging surrounding pixels."""
     try:
+        import cv2
         import numpy as np
-        from PIL import Image, ImageFilter
+        from PIL import Image
 
         with Image.open(img_path) as im:
             im = im.convert("RGB")
-            w, h = im.size
-            arr = np.array(im, dtype=np.float32)
+            arr = np.array(im)
+            h, w = arr.shape[:2]
 
-            # Target only the small bottom-right corner where the Gemini sparkle appears
-            wm_w = max(24, int(w * 0.065))
-            wm_h = max(24, int(h * 0.10))
-            x0 = w - wm_w
-            y0 = h - wm_h
+            # Tight ROI around the Gemini sparkle in bottom-right
+            x0, x1 = int(w * 0.875), int(w * 0.945)
+            y0, y1 = int(h * 0.80), int(h * 0.895)
+            roi = arr[y0:y1, x0:x1]
 
-            # Smoothly fill the watermark box from its top & left border pixels (no cropping)
-            top_row = arr[max(0, y0 - 1), x0:w, :]          # (wm_w, 3)
-            left_col = arr[y0:h, max(0, x0 - 1), :]         # (wm_h, 3)
+            # Detect only the bright/semi-transparent sparkle pixels relative to local background
+            gray = cv2.cvtColor(roi, cv2.COLOR_RGB2GRAY)
+            bg = cv2.GaussianBlur(gray, (21, 21), 0)
+            diff = gray.astype(np.int16) - bg.astype(np.int16)
+            mask = np.zeros((h, w), dtype=np.uint8)
+            roi_mask = (diff > 10).astype(np.uint8) * 255
+            roi_mask = cv2.dilate(roi_mask, np.ones((3, 3), np.uint8), iterations=1)
+            mask[y0:y1, x0:x1] = roi_mask
 
-            yy = np.linspace(0.0, 1.0, wm_h)[:, None, None]
-            xx = np.linspace(0.0, 1.0, wm_w)[None, :, None]
-            # Weight closer border more strongly
-            w_top = 1.0 - yy
-            w_left = 1.0 - xx
-            denom = w_top + w_left + 1e-6
-            patch = (w_top * top_row[None, :, :] + w_left * left_col[:, None, :]) / denom
+            if np.any(roi_mask):
+                bgr = cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
+                inpainted = cv2.inpaint(bgr, mask, inpaintRadius=3, flags=cv2.INPAINT_TELEA)
+                arr = cv2.cvtColor(inpainted, cv2.COLOR_BGR2RGB)
 
-            arr[y0:h, x0:w, :] = np.clip(patch, 0, 255)
-            cleaned = Image.fromarray(arr.astype(np.uint8), mode="RGB")
-
-            # Lightly soften the seam around the patched corner
-            seam_box = (max(0, x0 - 4), max(0, y0 - 4), w, h)
-            blurred_corner = cleaned.crop(seam_box).filter(ImageFilter.GaussianBlur(radius=1.2))
-            cleaned.paste(blurred_corner, (seam_box[0], seam_box[1]))
-
-            cleaned = cleaned.resize((1280, 720), Image.Resampling.LANCZOS)
-            cleaned.save(img_path, "JPEG", quality=92)
+            cleaned = Image.fromarray(arr, mode="RGB").resize((1280, 720), Image.Resampling.LANCZOS)
+            cleaned.save(img_path, "JPEG", quality=95)
     except Exception as exc:
         print(f"[GEMINI WEB] Watermark removal skipped: {exc}")
 

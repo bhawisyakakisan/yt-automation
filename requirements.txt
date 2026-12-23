@@ -10,3 +10,6 @@ notebooklm-py[browser,headless]>=0.8.5
 gpsoauth>=1.1.0
 gdown>=5.0.0
 faster-whisper>=1.0.0
+opencv-python-headless>=4.9.0
+numpy>=1.26.0
+# Optional: simple-lama-inpainting>=0.1.0 (for LaMa backend)
