@@ -93,15 +93,44 @@ def _rotate_google_cookies(storage_state: Path):
 
 
 def _remove_gemini_watermark(img_path: Path) -> None:
-    """Crop bottom-right Gemini watermark and resize cleanly to 1280x720."""
+    """Remove bottom-right Gemini watermark without cropping (keeps 100% of the image)."""
     try:
-        from PIL import Image
+        import numpy as np
+        from PIL import Image, ImageFilter
+
         with Image.open(img_path) as im:
             im = im.convert("RGB")
             w, h = im.size
-            cropped = im.crop((0, 0, int(w * 0.89), int(h * 0.89)))
-            resized = cropped.resize((1280, 720), Image.Resampling.LANCZOS)
-            resized.save(img_path, "JPEG", quality=92)
+            arr = np.array(im, dtype=np.float32)
+
+            # Target only the small bottom-right corner where the Gemini sparkle appears
+            wm_w = max(24, int(w * 0.065))
+            wm_h = max(24, int(h * 0.10))
+            x0 = w - wm_w
+            y0 = h - wm_h
+
+            # Smoothly fill the watermark box from its top & left border pixels (no cropping)
+            top_row = arr[max(0, y0 - 1), x0:w, :]          # (wm_w, 3)
+            left_col = arr[y0:h, max(0, x0 - 1), :]         # (wm_h, 3)
+
+            yy = np.linspace(0.0, 1.0, wm_h)[:, None, None]
+            xx = np.linspace(0.0, 1.0, wm_w)[None, :, None]
+            # Weight closer border more strongly
+            w_top = 1.0 - yy
+            w_left = 1.0 - xx
+            denom = w_top + w_left + 1e-6
+            patch = (w_top * top_row[None, :, :] + w_left * left_col[:, None, :]) / denom
+
+            arr[y0:h, x0:w, :] = np.clip(patch, 0, 255)
+            cleaned = Image.fromarray(arr.astype(np.uint8), mode="RGB")
+
+            # Lightly soften the seam around the patched corner
+            seam_box = (max(0, x0 - 4), max(0, y0 - 4), w, h)
+            blurred_corner = cleaned.crop(seam_box).filter(ImageFilter.GaussianBlur(radius=1.2))
+            cleaned.paste(blurred_corner, (seam_box[0], seam_box[1]))
+
+            cleaned = cleaned.resize((1280, 720), Image.Resampling.LANCZOS)
+            cleaned.save(img_path, "JPEG", quality=92)
     except Exception as exc:
         print(f"[GEMINI WEB] Watermark removal skipped: {exc}")
 
