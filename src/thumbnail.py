@@ -559,9 +559,10 @@ def fetch_thumbnail_from_drive(topic: str, out_path: Path, folder_id: str = DRIV
         tmp_dir = Path("output/_drive_thumbs")
         tmp_dir.mkdir(parents=True, exist_ok=True)
         print(f"[THUMBNAIL] Checking Google Drive folder ({folder_id}) for topic: {topic}")
-        gdown.download_folder(id=folder_id, output=str(tmp_dir), quiet=True, remaining_ok=True)
+        gdown.download_folder(id=folder_id, output=str(tmp_dir), quiet=True)
 
-        target_norm = _normalize_name(topic)
+        clean_topic = topic.split("|")[0].strip()
+        target_norm = _normalize_name(clean_topic)
         image_exts = {".jpg", ".jpeg", ".png", ".webp"}
         candidates = [p for p in tmp_dir.rglob("*") if p.is_file() and p.suffix.lower() in image_exts]
         if not candidates:
@@ -570,12 +571,13 @@ def fetch_thumbnail_from_drive(topic: str, out_path: Path, folder_id: str = DRIV
 
         best = None
         for p in candidates:
-            if _normalize_name(p.name) == target_norm:
+            norm = re.sub(r"^\d+\s+", "", _normalize_name(p.name))
+            if norm == target_norm:
                 best = p
                 break
         if best is None:
             for p in candidates:
-                norm = _normalize_name(p.name)
+                norm = re.sub(r"^\d+\s+", "", _normalize_name(p.name))
                 if target_norm in norm or norm in target_norm:
                     best = p
                     break
