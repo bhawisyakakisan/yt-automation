@@ -99,7 +99,7 @@ def _remove_gemini_watermark(img_path: Path) -> None:
         with Image.open(img_path) as im:
             im = im.convert("RGB")
             w, h = im.size
-            cropped = im.crop((0, 0, int(w * 0.94), int(h * 0.94)))
+            cropped = im.crop((0, 0, int(w * 0.89), int(h * 0.89)))
             resized = cropped.resize((1280, 720), Image.Resampling.LANCZOS)
             resized.save(img_path, "JPEG", quality=92)
     except Exception as exc:
