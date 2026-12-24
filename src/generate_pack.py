@@ -58,12 +58,12 @@ def generate_metadata(topic, audience, channel_info=None):
             f"किसान बदलेगा तो देश बदलेगा!\n\n"
             f"#KisanBadlega #Farming #Agriculture #IndianFarmer #Kheti"
         ),
-        "tags": [
-            ch_name, "Kisan Badlega", "Farming", "Agriculture", "Kisan",
-            "Craziest Theories", "Mind Bending Theories", "Simulation Theory", "Deep Thinking",
-            "Fermi Paradox", "Dark Psychology", "Cognitive Biases", "Self Improvement Books"
+        "tags": channel_info.get("default_tags") or [
+            ch_name, "Kisan Badlega", "Indian Farming", "Modern Agriculture",
+            "Kheti", "Crop Care", "Organic Farming", "Smart Farming",
+            "Kisan", "Agriculture Tips", "High Yield Farming", "Krishi"
         ],
-        "hashtags": ["#BeyondTheObvious", "#Psychology", "#Philosophy", "#BookSummary", "#DeepThinking"],
+        "hashtags": ["#KisanBadlega", "#Farming", "#Agriculture", "#IndianFarmer", "#Kheti"],
         "thumbnail_text": "SHATTER REALITY",
         "thumbnail_format": "mystery",
         "thumbnail_line1": "THE HIDDEN TRUTH OF",
